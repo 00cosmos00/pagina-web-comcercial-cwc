@@ -1,82 +1,544 @@
 from pathlib import Path
-from django.conf import settings
 from django.contrib.auth.models import User
 from django.core.management.base import BaseCommand
+from django.utils.dateparse import parse_datetime
+from django.utils.timezone import make_aware
 from producto.models import Categoria, Producto
 
 
-SEED_CATALOG = {
-    "Puertas Pino Oregón": [
-        ("Puerta Pino Oregón 6 Vidrios", "Puerta_Oregon_6_vidrios.png"),
-        ("Puerta Aurora 6 Vidrios Oregón", "Puerta_Aurora_6_Vidrios_IGKC1Rl.png"),
-        ("Puerta Aurora Sólida Pino Oregón", "Puerta_Aurora_Oregón.png"),
-        ("Puerta Trancura Pino Oregón", "Puerta_Trancura_Oregón.png"),
-        ("Puerta 5 Paneles Pino Oregón", "Puerta_5__Paneles_Oregón.png"),
-        ("Puerta 2 Paneles Pino Oregón", "Puerta_2__Paneles_Oregón.png"),
-        ("Puerta Turquesa Pino Oregón", "Turquesa_Oregon2.png"),
-        ("Puerta Granero Rústica", "Puerta_granero.png"),
-    ],
-    "Puertas Pino Radiata y Mamparas": [
-        ("Puerta 2 Paneles Radiata", "Puerta_2_Paneles.png"),
-        ("Puerta 4 Paneles Pino Radiata", "Puerta_4_Paneles_Radiata.png"),
-        ("Puerta 8 Paneles Pino Radiata", "Puerta_8_Paneles_Radiata.png"),
-        ("Puerta Milenium Pino Radiata", "Puerta_Milenium_Radiata.png"),
-        ("Puerta Victoria Pino Radiata", "Puerta_Victoria_Radiata.png"),
-        ("Puerta Tablonada Pino Radiata", "Puerta_Tablonada_Radiata.png"),
-        ("Puerta Turquesa Radiata", "Puerta_Turquesa.png"),
-        ("Puerta Coyhaique Pino Radiata", "Puerta_Coyahique_Radiata.png"),
-        ("Mampara Pino Radiata", "Mampara_Pino_Radiata.png"),
-        ("Mampara Pino Radiata 10 Vidrios", "Mampara_Pino_Radiata_10_Vidrios.png"),
-        ("Mampara 10 Vidrios Clásica", "mampara_10_vidrio.png"),
-    ],
-    "Tableros y Cubiertas": [
-        ("Tablero Pino Oregón 20x600x1200 mm", "Tablero_Pino_Oregón_20x600x1200_WbZimlj.png"),
-        ("Tablero Pino Oregón 20x600x2000 mm", "Tablero_Pino_Oregón_20x600x2000.png"),
-        ("Tablero Pino Oregón 200x600x1600 mm", "Tablero_Pino_Oregón_200x600x1600_GL9HphJ.png"),
-        ("Tablero Pino Oregón 20x800x2000 mm", "20x800x2000.png"),
-        ("Tablero Pino Oregón 45x900x2000 mm", "Tablero_Pino_Oregón_45x900x2000_2.png"),
-        ("Cubierta Pino Oregón 40x1000x2400 mm", "40x1000x2400.png"),
-        ("Tablero Madera Acacia 20x600x1200 mm", "Tablero_Madera_Acacia_20x600x1200.png"),
-    ],
-    "Molduras y Guardapolvos": [
-        ("Guardapolvo 13x68 mm", "Guardapolvo_13x68.jpg"),
-        ("Guardapolvo 13x43 mm", "13x43.jpg"),
-        ("Guardapolvo Chaflán Cantería", "Guardapolvo_Chaflan_-Canteria_mcKTMD1.jpg"),
-        ("Pilastra 13x68 mm", "Pilastra_13x68.jpg"),
-        ("Rodón 19x19 mm", "Rodon_19x19_XycHhvU.jpg"),
-    ],
-    "Madera Dimensionada": [
-        ('Pino Dimensionado 2x5"', "2x5.png"),
-        ('Pino Dimensionado 2x6"', "2x6_34Iy7n4.png"),
-        ('Pino Dimensionado 2x8"', "2x8.png"),
-        ('Pino Dimensionado 2x10"', "2x10_RWveB9w.png"),
-        ("Pino Dimensionado 2x6x4 m", "2x6x4.png"),
-        ("Pino Dimensionado 2x6x5 m", "2x6x5.png"),
-        ("Viga Cepillada 30x68x5400 mm", "30x68x5.400.png"),
-        ("Viga Cepillada 30x90x5400 mm", "30x90x5.400.png"),
-    ],
-}
+REAL_CATEGORIES = [
+    (5, "Puertas Exterior", "Puertas sólidas en Pino Oregón, Pino Radiata y Acacia diseñadas para accesos principales y fachadas exigentes."),
+    (6, "Mamparas", "Mamparas vidriadas en Pino Oregón y Pino Radiata ideales para accesos luminosos, recibidores y separaciones interiores."),
+    (7, "Puerta Interior", "Puertas de interior en distintas vetas y terminaciones para dormitorios, oficinas y espacios residenciales."),
+    (8, "Molduras", "Guardapolvos, pilastras, esquineros y cuartos de rodón en Pino Oregón y Radiata para terminaciones finas."),
+    (9, "Panel Pino Oregón", "Paneles encolados de Pino Oregón seleccionado para mueblería, repisas, revestimientos y carpintería fina."),
+    (10, "Marco Puertas", "Marcos de puerta cepillados de 5,40 metros en múltiples secciones para montaje limpio y resistente."),
+    (11, "Maderas", "Madera dimensionada y cepillada de Pino Oregón en largos de 3,2 a 6,0 metros para estructuras a la vista y construcción."),
+    (12, "Revestimiento", "Revestimientos machihembrados y traslapo tipo frizo para muros interiores, cielos y detalles arquitectónicos."),
+    (15, "Cubiertas de Madera", "Cubiertas macizas de Pino Oregón y Acacia natural para mesas de comedor, islas de cocina, mesones y escritorios."),
+]
+
+
+# (id, nombre, fecha_creacion, imagen, categoria_id, descripcion_seo)
+REAL_PRODUCTS = [
+    (
+        47,
+        "Mampara Radiata 50x200x4,5cm",
+        "2025-12-17 12:03:56.325144",
+        "productos/Gemini_Generated_Image_ysnonpysnonpysno_7YZWf2f.png",
+        6,
+        "Mampara lateral en madera de Pino Radiata seco en cámara, formato 50 x 200 cm y 4,5 cm de espesor. Su diseño cuadriculado para vidrios permite maximizar la entrada de luz natural en recibidores, pasillos y accesos principales en conjunto con puertas de entrada. Superficie cepillada suave lista para aplicar barniz, tinte o esmalte según el estilo de tu hogar.",
+    ),
+    (
+        48,
+        "Mampara Oregón 30x200x4,5cm",
+        "2025-12-17 12:05:35.257246",
+        "productos/Gemini_Generated_Image_ocrl97ocrl97ocrl_Qm25haH.png",
+        6,
+        "Mampara angosta elaborada en Pino Oregón seleccionado de 30 x 200 cm con espesor estructural de 4,5 cm. Ideal como fijo lateral vidriado junto a puertas de acceso principal, aportando luminosidad e imponencia arquitectónica con la veta cálida y rojiza característica del Pino Oregón. Lista para proteger con lasur, aceite impregnante o barniz marino.",
+    ),
+    (
+        49,
+        "Puerta Trancura Oregón",
+        "2025-12-17 12:06:44.567175",
+        "productos/Puerta_Trancura__Pino_Oregón.jpg",
+        5,
+        "Puerta de exterior modelo Trancura fabricada en madera sólida de Pino Oregón seleccionado. Destaca por su composición contemporánea de paneles horizontales robustos y veta natural pronunciada, pensada para resistir las condiciones climáticas del sur de Chile bajo alero protegido. Excelente estabilidad dimensional para accesos principales de viviendas y parcelas.",
+    ),
+    (
+        50,
+        "Puerta Aurora Oregón",
+        "2025-12-17 12:08:38.061803",
+        "productos/Puerta_Aurora_Pino_Oregón.jpg",
+        5,
+        "Puerta de acceso principal modelo Aurora en Pino Oregón macizo, con elegantes aberturas horizontales para vidrios que brindan iluminación controlada y diseño moderno a la fachada. Construida con bastidores de gran firmeza y uniones precisas, lista para recibir protector impregnante con filtro UV o barniz de poliuretano.",
+    ),
+    (
+        51,
+        "Puerta Victoria Oregón 1/2 Cuerpo 6 Vidrios",
+        "2025-12-17 12:21:30.969472",
+        "productos/Puerta_2_Paneles.png",
+        5,
+        "Puerta modelo Victoria en Pino Oregón de medio cuerpo superior para 6 vidrios con cabezal curvo clásico y tablero inferior rebajado. Combina calidez tradicional, gran entrada de luz natural y firmeza estructural, siendo una opción predilecta para entradas principales, cocinas amplias, terrazas techadas y quinchos en Puerto Montt y alrededores.",
+    ),
+    (
+        53,
+        "Puerta Milenium Radiata",
+        "2025-12-17 13:23:46.903490",
+        "productos/Gemini_Generated_Image_94aijo94aijo94ai.png",
+        5,
+        "Puerta modelo Milenium fabricada en Pino Radiata seleccionado y seco en cámara. Presenta un diseño estilizado de líneas limpias y tableros equilibrados que se adapta tanto a accesos protegidos como a interiores principales. Su madera clara y homogénea permite lograr terminaciones impecables con tintes tono madera, barnices naturales o esmaltes.",
+    ),
+    (
+        55,
+        "Puerta 5 Paneles Oregón",
+        "2025-12-17 13:43:39.424522",
+        "productos/Gemini_Generated_Image_cw1q0acw1q0acw1q_eItLwlu.png",
+        5,
+        "Puerta sólida de 5 paneles horizontales en Pino Oregón natural seleccionado. Su distribución simétrica de tableros resalta el carácter noble y la veta profunda del Oregón, ofreciendo alta resistencia mecánica, aislación acústica natural y una presencia distinguida para entradas de casas, cabañas y proyectos arquitectónicos en el sur.",
+    ),
+    (
+        58,
+        "Puerta Tablonada Radiata",
+        "2025-12-17 13:54:09.709599",
+        "productos/Gemini_Generated_Image_aekwlwaekwlwaekw.png",
+        5,
+        "Puerta modelo Tablonada en madera de Pino Radiata con diseño vertical tipo machihembrado enmarcado en bastidor reforzado. Aporta una estética cálida y campestre ideal para viviendas, cabañas, bodegas residenciales y quinchos, con superficie cepillada lista para sellar, teñir o pintar a elección.",
+    ),
+    (
+        59,
+        "Puerta Aurora Radiata",
+        "2025-12-17 14:19:25.733312",
+        "productos/Gemini_Generated_Image_jec7q8jec7q8jec7.png",
+        5,
+        "Puerta modelo Aurora elaborada en Pino Radiata seco, con franjas horizontales para incorporación de vidrios translúcidos o transparentes. Ofrece una estética moderna y luminosa a un excelente valor, permitiendo personalizar el acabado final en tonos roble, nogal, alerce o lacado contemporáneo.",
+    ),
+    (
+        60,
+        "Puerta Coyahique Radiata",
+        "2025-12-17 14:22:35.662202",
+        "productos/Gemini_Generated_Image_bcyhe8bcyhe8bcyh_A8BlITk.png",
+        5,
+        "Puerta modelo Coyhaique confeccionada en Pino Radiata seleccionado, inspirada en la arquitectura sureña de carácter firme y acogedor. Sus tableros moldurados entregan volumen y solidez visual, ideal para accesos bajo techo o divisiones principales que buscan durabilidad y fácil terminación.",
+    ),
+    (
+        64,
+        "Puerta Turquesa Radiata",
+        "2025-12-18 11:28:56.768917",
+        "productos/Tuquesa_d1Soh1l.png",
+        5,
+        "Puerta modelo Turquesa en madera de Pino Radiata, diseñada con un atractivo juego geométrico de paneles y mirillas que estiliza la entrada del hogar. Madera estabilizada de tono claro y grano uniforme, óptima para aplicar protectores de madera, lasures tintados o pinturas de alta adherencia.",
+    ),
+    (
+        66,
+        "Puerta 4 Paneles Radiata",
+        "2025-12-18 19:21:01.331408",
+        "productos/Gemini_Generated_Image_xlzdqwxlzdqwxlzd.png",
+        5,
+        "Puerta clásica de 4 paneles en Pino Radiata seco en cámara, versátil y atemporal para proyectos habitacionales, ampliaciones y remodelaciones. Cuenta con largueros escuadrados de excelente maquinado que facilitan el rebaje de bisagras, instalación de cerraduras y aplicación uniforme de barniz o esmalte.",
+    ),
+    (
+        67,
+        "Puerta Victoria Radiata",
+        "2025-12-18 19:27:50.930590",
+        "productos/Gemini_Generated_Image_xes5foxes5foxes5.png",
+        5,
+        "Puerta modelo Victoria en Pino Radiata con sección superior vidriada y tablero inferior moldurado. Ideal para conectar cocinas, logias, comedores o accesos techados aprovechando al máximo la claridad exterior, con madera limpia lista para personalizar en el color o barniz de tu proyecto.",
+    ),
+    (
+        68,
+        "Puerta Aurora 1/2 Cuerpo Radiata",
+        "2025-12-18 19:30:08.967070",
+        "productos/Puerta_Aurora_6_Vidrios_IGKC1Rl.png",
+        5,
+        "Puerta Aurora de medio cuerpo vidriado (6 luces) en Pino Radiata seleccionado. Combina privacidad en su mitad inferior sólida con amplitud luminosa en su parte superior, resultando ideal para accesos residenciales, pasillos vidriados, cocinas y oficinas.",
+    ),
+    (
+        70,
+        "Puerta 8 Paneles Radiata",
+        "2025-12-18 19:34:23.866780",
+        "productos/Gemini_Generated_Image_wwng9nwwng9nwwng.png",
+        5,
+        "Puerta tradicional de 8 paneles rebajados en madera de Pino Radiata. Su cuadrícula simétrica de tableros aporta distinción clásica y rigidez estructural, muy utilizada tanto en entradas protegidas como en puertas principales de interiores amplios.",
+    ),
+    (
+        71,
+        "Puerta Interior Tolhuaca",
+        "2025-12-18 19:42:04.528640",
+        "productos/Gemini_Generated_Image_w5w9mrw5w9mrw5w9.png",
+        7,
+        "Puerta de interior modelo Tolhuaca de líneas limpias y diseño contemporáneo, pensada para dormitorios, escritorios y baños en proyectos residenciales u oficinas. Su construcción liviana y estable facilita un cierre suave y una excelente terminación decorativa.",
+    ),
+    (
+        72,
+        "Puerta Interior Ralún",
+        "2025-12-18 19:46:28.500479",
+        "productos/Gemini_Generated_Image_c02y7mc02y7mc02y.png",
+        7,
+        "Puerta de interior modelo Ralún con estética natural y ranurado decorativo moderno que aporta textura sutil a pasillos y habitaciones. Diseñada para integrarse armónicamente en interiores cálidos y minimalistas con fácil instalación en marcos estándar.",
+    ),
+    (
+        73,
+        "Puerta Interior Ralún Café",
+        "2025-12-18 20:01:36.645858",
+        "productos/Gemini_Generated_Image_oj3ykxoj3ykxoj3y.png",
+        7,
+        "Puerta de interior modelo Ralún en elegante tonalidad Café, con canterías horizontales que realzan la calidez de dormitorios, salas de reunión y departamentos. Su acabado oscuro aporta contraste sofisticado frente a muros claros y pisos laminados o de madera.",
+    ),
+    (
+        78,
+        "Guardapolvo Rodón 13x68x3.000mm",
+        "2025-12-19 14:53:42.551557",
+        "productos/Gemini_Generated_Image_tfebxetfebxetfeb.png",
+        8,
+        "Guardapolvo perfil Rodón en madera cepillada de 13 x 68 mm y 3,00 metros de largo útil. Diseñado para cubrir con prolijidad la junta de dilatación entre pisos y muros, su borde superior redondeado facilita la limpieza y entrega una terminación suave lista para pintar o barnizar.",
+    ),
+    (
+        79,
+        "Guardapolvo Chaflan/Canteria 13x68x3.000mm",
+        "2025-12-19 14:54:47.133916",
+        "productos/Guardapolvo_Chaflan_-Canteria_qtvF18g.jpg",
+        8,
+        "Guardapolvo perfil Chaflán / Cantería en formato 13 x 68 mm por 3,00 metros de largo. Su corte biselado recto ofrece una estética arquitectónica moderna y limpia para pisos flotantes, vinílicos, porcelanatos y entablados de madera en viviendas y oficinas.",
+    ),
+    (
+        80,
+        "Pilastra Pecho Paloma 13x68x3.000mm",
+        "2025-12-19 14:56:01.338501",
+        "productos/Pilastra_13x68.jpg",
+        8,
+        "Pilastra moldurada perfil Pecho de Paloma de 13 x 68 mm en tiras de 3,00 metros. Ideal para revestir y embellecer el contorno de marcos de puertas y ventanas interiores, ocultando uniones con el tabique con una curva clásica de excelente maquinado.",
+    ),
+    (
+        82,
+        "Guardapolvo Rodón 13x43x3.000mm",
+        "2025-12-19 14:57:13.777550",
+        "productos/Guardapolvo_Rodon_13x43.jpg",
+        8,
+        "Guardapolvo perfil Rodón compacto de 13 x 43 mm y 3,00 metros de largo. Su altura discreta resulta ideal para pasillos, dormitorios, remodelaciones y recintos donde se busca una terminación sobria, económica y fácil de instalar con adhesivo de montaje o puntillas.",
+    ),
+    (
+        83,
+        "Pilastra 13x43x3.000mm",
+        "2025-12-19 14:58:35.977324",
+        "productos/13x43.jpg",
+        8,
+        "Pilastra de madera cepillada en sección 13 x 43 mm por 3,00 metros de longitud. Perfecta para tapajuntas de puertas, marcos de ventanas y remates decorativos de carpintería interior, con superficie lisa lista para esmalte, látex o barniz.",
+    ),
+    (
+        84,
+        "Esquinero 28x28x3.000mm",
+        "2025-12-19 14:59:54.339309",
+        "productos/Esquinero_28x28.jpg",
+        8,
+        "Moldura Esquinero en ángulo recto de 28 x 28 mm y 3,00 metros de largo. Protege y remata cantos vivos de tabiques, pilares revestidos y esquinas expuestas al tránsito diario, evitando golpes y entregando un acabado limpio en madera natural.",
+    ),
+    (
+        87,
+        "Puerta Interior Copahue",
+        "2025-12-19 15:33:46.558382",
+        "productos/Gemini_Generated_Image_a059a9a059a9a059_GwLlCRC.png",
+        7,
+        "Puerta de interior modelo Copahue diseñada para brindar privacidad, buen comportamiento acústico y estética equilibrada en dormitorios, baños y oficinas. Superficie uniforme de fácil pintado o barnizado para combinar con cualquier paleta interior.",
+    ),
+    (
+        88,
+        "Puerta Interior Terciado",
+        "2025-12-19 15:34:35.252296",
+        "productos/Gemini_Generated_Image_odmd3qodmd3qodmd.png",
+        7,
+        "Puerta lisa de interior enchapada en Terciado de madera natural, práctica, liviana y funcional para proyectos habitacionales, bodegas interiores, oficinas y ampliaciones. Permite una rápida aplicación de sellador, barniz transparente, tinte o pintura.",
+    ),
+    (
+        89,
+        "1/4 Rodón Pino Oregón 20x20x3.000mm",
+        "2025-12-19 18:16:46.480540",
+        "productos/Gemini_Generated_Image_7ez7687ez7687ez7.png",
+        8,
+        "Moldura cuarto de rodón (1/4 rodón) en Pino Oregón seleccionado de 20 x 20 mm por 3,00 metros de largo. Ideal para remates finos en encuentros de pisos de madera, escaleras, cielos y guardapolvos donde se desea mantener la veta rojiza natural del Oregón.",
+    ),
+    (
+        90,
+        "1/4 Rodón Pino Oregón 20x20x2,400mm",
+        "2025-12-19 18:17:42.405150",
+        "productos/Gemini_Generated_Image_7ez7687ez7687ez7_6dFt3QC.png",
+        8,
+        "Moldura 1/4 de rodón en madera de Pino Oregón de 20 x 20 mm en formato práctico de 2,40 metros de largo. Excelente para terminaciones de marcos, vanos estándar, mueblería en obra y encuentros piso-muro con mínimo desperdicio de corte.",
+    ),
+    (
+        93,
+        "1/4 Rodón Pino Radiata 19x19x3.000mm",
+        "2025-12-19 18:25:46.637998",
+        "productos/Rodon_19x19_3Gs0IB8.jpg",
+        8,
+        "Cuarto de rodón (1/4 rodón) en Pino Radiata seco y cepillado de 19 x 19 mm por 3,00 metros de largo. Solución versátil para cubrir dilataciones perimetrales de pisos flotantes, esquinas interiores de muebles, alféizares y remates de cielo.",
+    ),
+    (
+        94,
+        "Panel Pino Oregón 18x250x1100",
+        "2025-12-24 14:34:37.741210",
+        "productos/Gemini_Generated_Image_jhyu31jhyu31jhyu.png",
+        9,
+        "Panel alistonado de Pino Oregón seleccionado en medidas 18 mm de espesor, 250 mm de ancho y 1.100 mm de largo. Formato ideal para repisas flotantes, peldaños cortos, frentes de cajón y proyectos de carpintería decorativa con toda la calidez de la veta del Oregón.",
+    ),
+    (
+        96,
+        "Panel Pino Oregón 18x600x1100",
+        "2025-12-24 14:36:37.662242",
+        "productos/Gemini_Generated_Image_lqyfislqyfislqyf.png",
+        9,
+        "Panel encolado de Pino Oregón natural en formato 18 mm de espesor x 600 mm de ancho x 1.100 mm de largo. Su ancho de 60 cm lo hace perfecto para cubiertas de muebles auxiliares, escritorios compactos, laterales de clóset y mueblería a medida.",
+    ),
+    (
+        105,
+        "Pino Oregón 2x5x3,2mts.",
+        "2025-12-26 17:41:45.022896",
+        "productos/2x5.png",
+        11,
+        "Madera dimensionada de Pino Oregón en escuadría 2x5 pulgadas por 3,20 metros de largo. Reconocida por su resistencia estructural, estabilidad y atractiva veta rojiza, ideal para envigados a la vista, pérgolas, cobertizos, quinchos y carpintería estructural.",
+    ),
+    (
+        106,
+        "Pino Oregón 2x6x3,2mts.",
+        "2025-12-26 17:44:19.469455",
+        "productos/2x6.png",
+        11,
+        "Pieza de Pino Oregón seleccionado en sección 2x6 pulgadas y 3,20 metros de longitud. Excelente capacidad de carga y estética natural para vigas expuestas, entramados de piso, terrazas techadas, marcos estructurales y proyectos constructivos en el sur.",
+    ),
+    (
+        107,
+        "Pino Oregón 2x8x3,2mts.",
+        "2025-12-26 17:45:40.427554",
+        "productos/2x8.png",
+        11,
+        "Viga de Pino Oregón en escuadría mayor de 2x8 pulgadas por 3,20 metros de largo. Su peralte de 8 pulgadas brinda gran rigidez frente a la flexión, siendo ideal para vigas maestras a la vista, entrepisos, escaleras de madera sólida y estructuras de quincho.",
+    ),
+    (
+        108,
+        "Pino Oregón 2x10x3,2mts.",
+        "2025-12-26 17:46:06.947605",
+        "productos/2x10.png",
+        11,
+        "Tablón / viga estructural de Pino Oregón de 2x10 pulgadas en largo de 3,20 metros. Formato de gran sección para vigas principales a la vista, limones de escalera, mesones rústicos de alto espesor y soluciones arquitectónicas de alta exigencia mecánica.",
+    ),
+    (
+        114,
+        "Pino Oregón 2x6x4,0mts.",
+        "2025-12-26 17:55:56.990211",
+        "productos/2x6x4_BFBEXc3.png",
+        11,
+        "Viga de Pino Oregón seleccionado en medida 2x6 pulgadas por 4,00 metros de largo continuo. Permite salvar mayores luces sin empates en envigados a la vista, techumbres de terrazas, estacionamientos techados y ampliaciones residenciales.",
+    ),
+    (
+        115,
+        "Pino Oregón 2x6x5,0mts.",
+        "2025-12-26 17:56:31.262555",
+        "productos/2x6x5_a0O7kda.png",
+        11,
+        "Pieza larga de Pino Oregón en sección 2x6 pulgadas y 5,00 metros de longitud. Especial para proyectos arquitectónicos con vigas continuas a la vista, aleros amplios, corredores exteriores y estructuras de techumbre que requieren madera noble de largo especial.",
+    ),
+    (
+        116,
+        "Pino Oregón 2x6x6,0mts.",
+        "2025-12-26 19:34:18.574681",
+        "productos/2x6_mid4uRe.png",
+        11,
+        "Viga extra larga de Pino Oregón en escuadría 2x6 pulgadas por 6,00 metros de largo. Máximo alcance estructural en una sola pieza para salones amplios, quinchos, galerías y envigados decorativos de gran envergadura en Puerto Montt y la Región de Los Lagos.",
+    ),
+    (
+        117,
+        "Mampara Milenium Pino Radiata 30x200x45",
+        "2026-01-20 17:06:31.157418",
+        "productos/Gemini_Generated_Image_5llo1y5llo1y5llo.png",
+        6,
+        "Mampara lateral modelo Milenium fabricada en Pino Radiata seco de 30 x 200 cm y 45 mm de espesor. Diseñada para complementar puertas de entrada línea Milenium, aportando luz natural al hall de acceso con excelente aislamiento y firmeza.",
+    ),
+    (
+        120,
+        "Traslapo Frizos 1/2x4x2,40",
+        "2026-01-20 18:52:20.668803",
+        "productos/Gemini_Generated_Image_xo0rsvxo0rsvxo0r_b94KrNU.png",
+        12,
+        "Tabla de revestimiento Traslapo / Frizo en medida 1/2 x 4 pulgadas por 2,40 metros de largo. Su perfil machihembrado/traslapado permite revestir muros interiores, cielos rasos, frontones y aleros con calidez natural y montaje rápido y alineado.",
+    ),
+    (
+        121,
+        "Traslapo Frizos 1/2x5x2,40",
+        "2026-01-20 18:52:49.434018",
+        "productos/Gemini_Generated_Image_2przds2przds2prz_6QzsPqs.png",
+        12,
+        "Revestimiento de madera Traslapo / Frizo en sección de 1/2 x 5 pulgadas y 2,40 metros de longitud. Su mayor ancho útil rinde más metros cuadrados por tabla y entrega una línea visual amplia y acogedora en revestimientos de muros, quinchos y cielos.",
+    ),
+    (
+        123,
+        "Marco Puertas 30x68x5400",
+        "2026-02-11 18:45:21.506241",
+        "productos/30x68x5.400.png",
+        10,
+        "Marco de puerta en madera cepillada con rebaje incorporado, sección 30 x 68 mm y tira completa de 5.400 mm (5,40 metros) suficiente para armar los dos verticales y el dintel de una puerta estándar. Ideal para tabiquerías interiores livianas.",
+    ),
+    (
+        124,
+        "Marco Puerta 30x90x5400",
+        "2026-02-11 18:47:00.976219",
+        "productos/30x90x5.400.png",
+        10,
+        "Marco de puerta cepillado y rebajado en sección 30 x 90 mm por 5.400 mm (5,40 metros) de largo. Formato estándar para tabiques de 90 mm, entregando un calce preciso de la hoja, excelente fijación de bisagras y terminación lista para pintar o barnizar.",
+    ),
+    (
+        125,
+        "Marco Puerta 30x110x5400",
+        "2026-02-11 18:49:32.896418",
+        "productos/30x90x5_cLXk6GY.400.png",
+        10,
+        "Marco de puerta en madera cepillada de 30 x 110 mm en tira completa de 5.400 mm (5,40 metros). Su ancho de 11 cm está pensado para muros con doble placa, revestimientos interiores adicionales o tabiquerías de mayor espesor.",
+    ),
+    (
+        126,
+        "Marco Puerta 40x90x5400",
+        "2026-02-11 18:50:00.363662",
+        "productos/30x90x5_F7aPl7I.400.png",
+        10,
+        "Marco reforzado para puerta en sección gruesa de 40 x 90 mm por 5.400 mm (5,40 metros) de largo. Recomendado especialmente para puertas pesadas de exterior en Pino Oregón o Acacia, brindando máxima solidez estructural y anclaje seguro de cerraduras.",
+    ),
+    (
+        127,
+        "Mampara Pino Radiata 30x200x45",
+        "2026-04-11 15:16:44.906966",
+        "productos/Mampara_Pino_Radiata.png",
+        6,
+        "Mampara lateral clásica en Pino Radiata seleccionado de 30 x 200 cm y 45 mm de espesor. Dividida en módulos para vidrios que amplían visualmente el acceso del hogar y permiten iluminar naturalmente pasillos y salas de entrada.",
+    ),
+    (
+        142,
+        "Cubierta de Madera Acacia 20x600x1200",
+        "2026-04-17 13:24:46.177730",
+        "productos/Tablero_Madera_Acacia_20x600x1200_BZcztIQ.png",
+        15,
+        "Cubierta maciza alistonada de madera dura de Acacia natural en formato 20 mm de espesor x 600 mm de ancho x 1.200 mm de largo. La Acacia destaca por su alta densidad, resistencia al desgaste cotidiano y rica combinación de tonos miel y tostados, ideal para escritorios, arrimos y cubiertas de muebles.",
+    ),
+    (
+        143,
+        "Cubierta de Madera Pino Oregón 20x600x1200",
+        "2026-04-17 13:25:49.056740",
+        "productos/Tablero_Pino_Oregón_20x600x1200_WbZimlj.png",
+        15,
+        "Cubierta encolada de Pino Oregón seleccionado en medidas 20 x 600 x 1.200 mm. Superficie lijada de veta cálida y carácter natural, lista para sellar con poliuretano, aceite-cera o barniz vitrificante en mesas auxiliares, estaciones de trabajo y mueblería.",
+    ),
+    (
+        146,
+        "Cubierta de Madera Pino Oregón 45x900x2000",
+        "2026-04-17 13:27:49.172883",
+        "productos/Tablero_Pino_Oregón_45x900x2000_2_SPdL9Xf.png",
+        15,
+        "Cubierta maciza de gran espesor (45 mm) en Pino Oregón seleccionado, formato 900 mm de ancho por 2.000 mm de largo (2,0 metros). Pieza protagonista ideal para mesas de comedor familiares de 6 a 8 personas, islas centrales y mesones de quincho de alta presencia.",
+    ),
+    (
+        147,
+        "Cubierta de Madera Pino Oregón 20x600x2000",
+        "2026-04-17 13:28:58.760348",
+        "productos/Tablero_Pino_Oregón_20x600x2000_hAHKy5d.png",
+        15,
+        "Cubierta continua de Pino Oregón natural en medidas 20 mm de espesor x 600 mm de ancho x 2.000 mm de largo. Su profundidad estándar de 60 cm la convierte en la elección perfecta para mesones de cocina, escritorios dobles, barras y muebles a medida.",
+    ),
+    (
+        152,
+        "Puerta Acacia",
+        "2026-08-25 20:12:59.623019",
+        "productos/nueva_fRw8DFC.jpg",
+        5,
+        "Puerta de acceso fabricada en madera dura de Acacia seleccionada. Sobresale por su extraordinaria dureza natural, estabilidad frente a cambios de humedad y vetas contrastadas de tonos cálidos que otorgan un sello exclusivo y elegante a la entrada principal.",
+    ),
+    (
+        153,
+        "Puerta Granero",
+        "2026-09-23 14:41:14.427628",
+        "productos/Puerta_granero.png",
+        5,
+        "Puerta estilo Granero (Barn Door) en madera natural con refuerzos diagonales clásicos en Z. Diseñada especialmente para instalar con riel corredizo a la vista, optimizando el espacio útil y aportando un punto focal rústico-moderno en salas de estar, cocinas, quinchos y dormitorios.",
+    ),
+    (
+        154,
+        "Puerta Interior Capri Cedro",
+        "2026-09-23 18:09:54.158516",
+        "productos/Gemini_Generated_Image_6e54266e54266e54.png",
+        7,
+        "Puerta de interior modelo Capri en fina terminación Cedro, con diseño contemporáneo de líneas limpias y tono rojizo cálido. Ideal para elevar la presentación de dormitorios, despachos profesionales y proyectos residenciales con mínima mantención.",
+    ),
+    (
+        155,
+        "Mamparas 10 vidrio Oregón",
+        "2026-09-28 15:14:26.331378",
+        "productos/mampara_10_vidrio.png",
+        6,
+        "Puerta-mampara de 10 vidrios fabricada en madera sólida de Pino Oregón seleccionado. Perfecta para dividir living y comedor, cerrar galerías, conectar terrazas techadas o vestir accesos interiores manteniendo máxima luminosidad y la nobleza del Oregón.",
+    ),
+    (
+        156,
+        "Puerta Turquesa Oregón",
+        "2026-11-13 14:10:35.700774",
+        "productos/Turquesa_Oregon2.png",
+        5,
+        "Puerta de exterior modelo Turquesa elaborada en Pino Oregón macizo seleccionado. Combina diseño arquitectónico moderno con la resistencia y veta inconfundible del Oregón, ideal para fachadas principales bajo alero en viviendas urbanas y parcelas.",
+    ),
+    (
+        157,
+        "Puerta Oregón 6 Vidrios",
+        "2026-11-13 14:17:32.955848",
+        "productos/Puerta_Oregon_6_vidrios.png",
+        5,
+        "Puerta en Pino Oregón sólido con 6 aberturas horizontales para vidrios distribuidas a lo largo de la hoja. Aporta un estilo contemporáneo, luminoso y robusto para entradas principales, oficinas y accesos a terrazas o quinchos.",
+    ),
+    (
+        160,
+        "Cubierta Acacia 40x1000x2400",
+        "2026-11-13 15:39:19.632304",
+        "productos/40x1000x2400.png",
+        15,
+        "Cubierta maciza premium de madera de Acacia en gran formato: 40 mm de espesor, 1.000 mm (1 metro) de ancho y 2.400 mm (2,40 metros) de largo. Ideal para grandes mesas de comedor de 8 a 10 puestos, mesas de directorio o islas centrales de cocina con alta resistencia superficial.",
+    ),
+    (
+        161,
+        "Cubierta Acacia 20x800x2000",
+        "2026-11-13 15:40:54.316422",
+        "productos/20x800x2000.png",
+        15,
+        "Cubierta de madera natural de Acacia en medidas 20 mm de espesor x 800 mm de ancho x 2.000 mm de largo. Su ancho de 80 cm brinda gran comodidad para comedores de 6 personas, escritorios ejecutivos amplios, mesones comerciales y proyectos de diseño interior.",
+    ),
+    (
+        162,
+        "Cubierta Acacia 40x1000x1200",
+        "2026-11-13 15:50:24.813501",
+        "productos/40x1000x1200.png",
+        15,
+        "Cubierta gruesa de madera dura de Acacia en formato 40 mm de espesor x 1.000 mm de ancho x 1.200 mm de largo. Perfecta para islas cuadradas de cocina, mesas de comedor compactas de alto espesor, barras desayunadoras y mobiliario gastronómico.",
+    ),
+]
 
 
 class Command(BaseCommand):
-    help = "Carga datos locales de demostración usando las imágenes existentes en media/productos."
+    help = "Sincroniza el catálogo local exactamente con el respaldo MySQL de producción e incluye las 59 descripciones SEO."
 
     def handle(self, *args, **options):
+        # 1. Crear/actualizar usuario real 'orieta' con su hash exacto de producción + usuario local 'admin'
+        orieta, _ = User.objects.update_or_create(
+            id=1,
+            defaults={
+                "username": "orieta",
+                "email": "orieta.millacaris@gmail.com",
+                "is_superuser": True,
+                "is_staff": True,
+                "is_active": True,
+                "password": "pbkdf2_sha256$1000000$HPWEXo3FeOa0z6koerBhPg$wSp4oI44so7KC286fEPy42V4iRHQHLvza5kXUyJbc90=",
+            },
+        )
         if not User.objects.filter(username="admin").exists():
             User.objects.create_superuser("admin", "ventas@comercialcwc.cl", "cwc2026local")
-            self.stdout.write(self.style.SUCCESS("Usuario admin local creado (admin / cwc2026local)."))
 
-        media_dir = Path(settings.MEDIA_ROOT) / "productos"
-        available = {p.name for p in media_dir.iterdir() if p.is_file()} if media_dir.exists() else set()
+        # 2. Reemplazar datos de muestra anteriores por las 9 categorías y 59 productos reales con sus IDs exactos
+        Producto.objects.all().delete()
+        Categoria.objects.all().delete()
 
-        created = 0
-        for cat_name, items in SEED_CATALOG.items():
-            cat, _ = Categoria.objects.get_or_create(nombre=cat_name)
-            for prod_name, filename in items:
-                if Producto.objects.filter(nombre=prod_name).exists():
-                    continue
-                if filename in available:
-                    Producto.objects.create(nombre=prod_name, categoria=cat, imagen=f"productos/{filename}")
-                    created += 1
+        for cid, cname, cdesc in REAL_CATEGORIES:
+            Categoria.objects.create(id=cid, nombre=cname, descripcion=cdesc)
 
-        self.stdout.write(self.style.SUCCESS(f"Catálogo local listo ({Producto.objects.count()} productos)."))
+        for pid, nombre, fecha_str, img_rel, cid, desc in REAL_PRODUCTS:
+            dt = parse_datetime(fecha_str)
+            if dt and dt.tzinfo is None:
+                dt = make_aware(dt)
+            Producto.objects.create(
+                id=pid,
+                nombre=nombre,
+                precio=0,
+                descripcion=desc,
+                fecha_creacion=dt,
+                imagen=img_rel,
+                categoria_id=cid,
+            )
+
+        self.stdout.write(
+            self.style.SUCCESS(
+                f"Base local sincronizada con producción: {Categoria.objects.count()} categorías, "
+                f"{Producto.objects.count()} productos reales con descripción SEO y usuario '{orieta.username}'."
+            )
+        )

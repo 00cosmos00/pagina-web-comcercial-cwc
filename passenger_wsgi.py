@@ -1,13 +1,15 @@
-import sys, os
-
-# Ruta al proyecto
-sys.path.insert(0, '/home3/cco113057/cwc/CWC')
-os.environ['DJANGO_SETTINGS_MODULE'] = 'CWC.settings'
-
-# Ruta al entorno virtual (ajústala si tu entorno tiene otro nombre)
+import os
 import site
-site.addsitedir('/home3/cco113057/virtualenv/cwc/3.11/lib/python3.11/site-packages')
+import sys
+from pathlib import Path
 
-# Cargar la aplicación WSGI de Django
+BASE_APP_DIR = Path(__file__).resolve().parent / 'CWC'
+sys.path.insert(0, str(BASE_APP_DIR))
+os.environ.setdefault('DJANGO_SETTINGS_MODULE', 'CWC.settings')
+
+_cpanel_venv = Path('/home3/cco113057/virtualenv/cwc/3.11/lib/python3.11/site-packages')
+if _cpanel_venv.exists():
+    site.addsitedir(str(_cpanel_venv))
+
 from django.core.wsgi import get_wsgi_application
 application = get_wsgi_application()

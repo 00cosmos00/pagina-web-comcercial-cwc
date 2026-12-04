@@ -1,0 +1,10 @@
+---
+deployment:
+  tasks:
+    - export PUBLIC_STATIC=/home3/cco113057/public_html/static
+    - /bin/mkdir -p $PUBLIC_STATIC/css $PUBLIC_STATIC/js $PUBLIC_STATIC/img
+    - /bin/cp -Rf CWC/static/css/* $PUBLIC_STATIC/css/
+    - /bin/cp -Rf CWC/static/js/* $PUBLIC_STATIC/js/
+    - /bin/cp -Rf CWC/static/img/* $PUBLIC_STATIC/img/
+    - /bin/mkdir -p tmp
+    - /bin/touch tmp/restart.txt

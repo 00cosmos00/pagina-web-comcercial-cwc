@@ -6,6 +6,7 @@ from django.utils.text import slugify
 
 class Categoria(models.Model):
     nombre = models.CharField(max_length=100, unique=True)
+    descripcion = models.TextField(blank=True, null=True)
     fecha_creacion = models.DateTimeField(default=timezone.now)
 
     def __str__(self):
@@ -17,6 +18,7 @@ class Categoria(models.Model):
 
 class Producto(models.Model):
     nombre = models.CharField(max_length=200)
+    precio = models.DecimalField(max_digits=10, decimal_places=0, default=0)
     descripcion = models.TextField(blank=True, null=True)
     imagen = models.ImageField(upload_to='productos/', blank=True, null=True)
     categoria = models.ForeignKey(Categoria, on_delete=models.SET_NULL, null=True, blank=True)
@@ -38,26 +40,38 @@ class Producto(models.Model):
         texto = f"{self.nombre} {self.categoria.nombre if self.categoria else ''}".lower()
         if 'oregón' in texto or 'oregon' in texto:
             return 'Pino Oregón Seleccionado'
-        if 'radiata' in texto:
-            return 'Pino Radiata Seco'
         if 'acacia' in texto:
-            return 'Madera de Acacia Natural'
+            return 'Madera Dura de Acacia Natural'
+        if 'cedro' in texto:
+            return 'Terminación en Madera Cedro'
+        if 'terciado' in texto:
+            return 'Terciado Estructural Seleccionado'
+        if 'radiata' in texto:
+            return 'Pino Radiata Seco en Cámara'
         return 'Madera Seleccionada para Construcción'
 
     @property
     def uso_recomendado(self) -> str:
         texto = f"{self.nombre} {self.categoria.nombre if self.categoria else ''}".lower()
         if 'mampara' in texto:
-            return 'Accesos interiores, divisiones luminosas y recibidores'
-        if 'puerta' in texto and ('oregón' in texto or 'oregon' in texto or 'exterior' in texto):
-            return 'Acceso principal, fachadas y espacios interiores de carácter noble'
+            return 'Accesos interiores luminosos, recibidores y separaciones de ambientes'
+        if 'puerta interior' in texto or (self.categoria and 'interior' in self.categoria.nombre.lower()):
+            return 'Dormitorios, oficinas, pasillos y recintos interiores residenciales'
+        if 'granero' in texto:
+            return 'Sistemas corredizos a la vista para salas de estar, quinchos y dormitorios'
         if 'puerta' in texto:
-            return 'Dormitorios, oficinas, pasillos e interiores residenciales'
-        if 'tablero' in texto or 'cubierta' in texto:
-            return 'Mesas de comedor, mesones de cocina, cubiertas, peldaños y mueblería'
-        if 'guardapolvo' in texto or 'pilastra' in texto or 'rodón' in texto or 'rodon' in texto or 'moldura' in texto:
-            return 'Terminaciones finas de muros, marcos de puertas, pisos y encuentros'
-        return 'Estructuras, tabiquería, carpintería y proyectos de construcción en general'
+            return 'Accesos principales, fachadas protegidas y proyectos residenciales de alto estándar'
+        if 'cubierta' in texto or 'tablero' in texto:
+            return 'Mesas de comedor, mesones de cocina, islas, escritorios y mueblería a medida'
+        if 'panel' in texto:
+            return 'Repisas, muebles, frentes de clóset, escaleras y proyectos de carpintería'
+        if 'marco' in texto:
+            return 'Instalación y montaje estructural de puertas interiores, exteriores y mamparas'
+        if 'traslapo' in texto or 'revestimiento' in texto or 'frizo' in texto:
+            return 'Revestimiento de muros interiores, cielos, aleros y fachadas en madera'
+        if any(k in texto for k in ('guardapolvo', 'pilastra', 'rodón', 'rodon', 'esquinero', 'moldura')):
+            return 'Terminaciones finas en encuentros piso-muro, marcos de puertas y aristas'
+        return 'Estructuras a la vista, vigas, tabiquería y carpintería de obra en general'
 
     @property
     def descripcion_completa(self) -> str:
