@@ -1679,3 +1679,262 @@ dialog.cwc-dialog::backdrop {
         justify-content: center;
     }
 }
+
+
+/* ==========================================================================
+   Extensión: Ficha Individual de Producto, Breadcrumbs y Mapa Interactivo
+   ========================================================================== */
+
+.card-cat-inline {
+    display: inline-block;
+    align-self: flex-start;
+    font-size: 0.74rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--cwc-forest-700);
+    background: var(--cwc-forest-100);
+    padding: 0.22rem 0.65rem;
+    border-radius: var(--radius-pill);
+}
+
+.product-title a:hover {
+    color: var(--cwc-forest-700);
+    text-decoration: underline;
+}
+
+.product-excerpt {
+    font-size: 0.87rem;
+    color: var(--cwc-text-muted);
+    line-height: 1.5;
+}
+
+/* ---------- Breadcrumb ---------- */
+.breadcrumb-bar {
+    background: var(--cwc-surface-alt);
+    border-bottom: 1px solid var(--cwc-border);
+    padding: 0.85rem 0;
+}
+
+.breadcrumb-nav {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    font-size: 0.88rem;
+    color: var(--cwc-text-muted);
+}
+
+.breadcrumb-nav a {
+    color: var(--cwc-forest-700);
+    font-weight: 600;
+}
+
+.breadcrumb-nav a:hover {
+    text-decoration: underline;
+}
+
+.breadcrumb-sep {
+    color: var(--cwc-text-soft);
+}
+
+/* ---------- Detalle Individual de Producto ---------- */
+.product-detail-grid {
+    display: grid;
+    grid-template-columns: 1fr 1.08fr;
+    gap: clamp(2rem, 4.5vw, 3.6rem);
+    align-items: start;
+}
+
+.product-detail-stage {
+    position: relative;
+    background: #ffffff;
+    border: 1px solid var(--cwc-border);
+    border-radius: var(--radius-lg);
+    padding: clamp(1.4rem, 3vw, 2.4rem);
+    min-height: 430px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: var(--shadow-sm);
+    cursor: zoom-in;
+}
+
+.product-detail-stage img {
+    max-height: 520px;
+    width: auto;
+    object-fit: contain;
+    transition: transform var(--transition);
+}
+
+.product-detail-stage:hover img {
+    transform: scale(1.03);
+}
+
+.stage-zoom-pill {
+    position: absolute;
+    bottom: 16px;
+    right: 16px;
+    padding: 0.48rem 0.95rem;
+    border-radius: var(--radius-pill);
+    border: 1px solid var(--cwc-border);
+    background: rgba(255, 255, 255, 0.94);
+    color: var(--cwc-wood-900);
+    font-family: inherit;
+    font-size: 0.82rem;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    cursor: pointer;
+    box-shadow: var(--shadow-xs);
+}
+
+.stock-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    padding: 0.34rem 0.85rem;
+    border-radius: var(--radius-pill);
+    background: var(--cwc-forest-100);
+    color: var(--cwc-forest-700);
+    font-size: 0.78rem;
+    font-weight: 700;
+}
+
+.product-detail-title {
+    font-size: clamp(1.8rem, 3.2vw, 2.5rem);
+    font-weight: 800;
+    margin-bottom: 1.25rem;
+}
+
+.product-description-box {
+    background: var(--cwc-surface);
+    border: 1px solid var(--cwc-border);
+    border-radius: var(--radius-md);
+    padding: 1.3rem 1.45rem;
+    margin-bottom: 1.4rem;
+    box-shadow: var(--shadow-xs);
+}
+
+.product-description-box p {
+    color: var(--cwc-text-muted);
+    font-size: 0.98rem;
+    line-height: 1.7;
+}
+
+.product-specs-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.85rem;
+    margin-bottom: 1.65rem;
+}
+
+.spec-item {
+    background: var(--cwc-surface-alt);
+    border: 1px solid var(--cwc-border);
+    border-radius: var(--radius-sm);
+    padding: 0.9rem 1.05rem;
+}
+
+.spec-item dt {
+    font-size: 0.78rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--cwc-wood-700);
+    margin-bottom: 0.25rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+}
+
+.spec-item dd {
+    font-size: 0.92rem;
+    font-weight: 600;
+    color: var(--cwc-text);
+}
+
+.product-detail-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.8rem;
+    margin-bottom: 1.35rem;
+}
+
+.detail-location-note {
+    display: flex;
+    align-items: flex-start;
+    gap: 0.65rem;
+    padding: 0.95rem 1.15rem;
+    border-radius: var(--radius-sm);
+    background: var(--cwc-wood-100);
+    border: 1px solid var(--cwc-wood-300);
+    font-size: 0.9rem;
+    color: var(--cwc-wood-900);
+}
+
+.detail-location-note i {
+    color: var(--cwc-forest-700);
+    margin-top: 0.22rem;
+}
+
+.detail-location-note a {
+    color: var(--cwc-forest-700);
+    font-weight: 700;
+    text-decoration: underline;
+}
+
+/* ---------- Mapa Interactivo Google Maps ---------- */
+.map-showcase-card {
+    margin-top: 2rem;
+    background: var(--cwc-surface);
+    border: 1px solid var(--cwc-border);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    box-shadow: var(--shadow-md);
+}
+
+.map-showcase-header {
+    padding: 1.15rem 1.5rem;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem;
+    flex-wrap: wrap;
+    border-bottom: 1px solid var(--cwc-border);
+    background: var(--cwc-surface);
+}
+
+.map-iframe-wrap {
+    width: 100%;
+    height: 400px;
+    background: var(--cwc-surface-alt);
+}
+
+.map-iframe-wrap iframe {
+    width: 100%;
+    height: 100%;
+    border: 0;
+    display: block;
+}
+
+@media (max-width: 960px) {
+    .product-detail-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .product-detail-stage {
+        min-height: 320px;
+    }
+}
+
+@media (max-width: 640px) {
+    .product-specs-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .map-iframe-wrap {
+        height: 310px;
+    }
+}

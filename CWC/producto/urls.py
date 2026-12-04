@@ -2,9 +2,16 @@ from django.urls import path
 from . import views
 
 urlpatterns = [
-    # Vistas públicas
+    # Vistas públicas y SEO
     path('', views.inicio, name='inicio'),
     path('catalogo/', views.catalogo, name='catalogo'),
+    path('producto/<int:pk>/', views.detalle_producto_redirect, name='detalle_producto_corto'),
+    path('producto/<int:pk>/<slug:slug>/', views.detalle_producto, name='detalle_producto'),
+
+    # Archivos de posicionamiento SEO / IA / PWA
+    path('robots.txt', views.robots_txt, name='robots_txt'),
+    path('llms.txt', views.llms_txt, name='llms_txt'),
+    path('site.webmanifest', views.site_webmanifest, name='site_webmanifest'),
 
     # Gestión de Categorías (panel interno)
     path('categorias/', views.lista_categorias, name='lista_categorias'),

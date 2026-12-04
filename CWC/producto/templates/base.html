@@ -1,18 +1,93 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-CL">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="description" content="Comercial CWC Ltda. — Puertas de Pino Oregón y Radiata, molduras, tableros y materiales en madera para la construcción en Puerto Montt.">
-    <title>{% block title %}Comercial CWC Ltda. — Maderas y Materiales para la Construcción{% endblock %}</title>
+    <title>{% block title %}Comercial CWC Ltda. — Puertas, Molduras y Maderas en Puerto Montt{% endblock %}</title>
+    <meta name="description" content="{% block meta_description %}Comercial CWC Ltda. en Puerto Montt (Camino Alerce): puertas de Pino Oregón y Pino Radiata, mamparas, molduras, tableros, cubiertas y madera dimensionada para la construcción.{% endblock %}">
+    <meta name="keywords" content="{% block meta_keywords %}puertas pino oregón, puertas pino radiata, molduras madera, tableros pino oregón, cubiertas madera, mamparas, madera dimensionada, materiales construcción Puerto Montt, Camino Alerce, Comercial CWC{% endblock %}">
+    <meta name="author" content="Comercial CWC Ltda.">
+    <meta name="robots" content="{% block meta_robots %}index, follow, max-image-preview:large, max-snippet:-1{% endblock %}">
+    <meta name="geo.region" content="CL-LL">
+    <meta name="geo.placename" content="Puerto Montt">
+    <meta name="geo.position" content="-41.4367083;-72.9099637">
+    <meta name="ICBM" content="-41.4367083, -72.9099637">
+    <meta name="theme-color" content="#133322">
+
+    <link rel="canonical" href="{{ canonical_url|default:request.build_absolute_uri }}">
+    <link rel="manifest" href="{% url 'site_webmanifest' %}">
+
+    <!-- Open Graph / Redes Sociales -->
+    <meta property="og:locale" content="es_CL">
+    <meta property="og:site_name" content="Comercial CWC Ltda.">
+    <meta property="og:type" content="{% block og_type %}website{% endblock %}">
+    <meta property="og:title" content="{% block og_title %}Comercial CWC Ltda. — Maderas y Materiales para la Construcción{% endblock %}">
+    <meta property="og:description" content="{% block og_description %}Especialistas en puertas de Pino Oregón y Radiata, molduras, tableros y materiales en madera en Camino Alerce, Puerto Montt.{% endblock %}">
+    <meta property="og:url" content="{{ canonical_url|default:request.build_absolute_uri }}">
+    <meta property="og:image" content="{% if og_image_url %}{{ og_image_url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'img/hero.png' %}{% endif %}">
+
+    <!-- Twitter Card -->
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="{% block twitter_title %}Comercial CWC Ltda. — Maderas y Construcción en Puerto Montt{% endblock %}">
+    <meta name="twitter:description" content="{% block twitter_description %}Puertas de Pino Oregón y Radiata, mamparas, molduras y tableros en Puerto Montt.{% endblock %}">
+    <meta name="twitter:image" content="{% if og_image_url %}{{ og_image_url }}{% else %}{{ request.scheme }}://{{ request.get_host }}{% static 'img/hero.png' %}{% endif %}">
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.5.2/css/all.min.css">
     <link rel="icon" type="image/png" href="{% static 'img/logo-cwc-emblem.png' %}">
+    <link rel="apple-touch-icon" href="{% static 'img/logo-cwc-emblem.png' %}">
     <link rel="stylesheet" href="{% static 'css/cwc.css' %}">
+
+    <!-- Datos Estructurados Schema.org (Negocio Local y Construcción) -->
+    <script type="application/ld+json">
+    {
+        "@context": "https://schema.org",
+        "@type": "HomeAndConstructionBusiness",
+        "@id": "{{ request.scheme }}://{{ request.get_host }}/#organization",
+        "name": "Comercial CWC Ltda.",
+        "url": "{{ request.scheme }}://{{ request.get_host }}/",
+        "logo": "{{ request.scheme }}://{{ request.get_host }}{% static 'img/logo-cwc-emblem.png' %}",
+        "image": "{{ request.scheme }}://{{ request.get_host }}{% static 'img/hero.png' %}",
+        "description": "Distribuidora de materiales en madera para la construcción en Puerto Montt: puertas de Pino Oregón y Pino Radiata, mamparas, molduras, tableros y madera dimensionada.",
+        "telephone": "+56922418508",
+        "email": "ventas@comercialcwc.cl",
+        "priceRange": "$$",
+        "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "Avda. Ferrocarril L7A Bodegas 1 y 2, Camino Alerce",
+            "addressLocality": "Puerto Montt",
+            "addressRegion": "Región de Los Lagos",
+            "addressCountry": "CL"
+        },
+        "geo": {
+            "@type": "GeoCoordinates",
+            "latitude": -41.4367083,
+            "longitude": -72.9099637
+        },
+        "hasMap": "https://maps.app.goo.gl/L8bdKjtvfymW6Yhh8",
+        "openingHoursSpecification": [
+            {
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+                "opens": "09:00",
+                "closes": "18:00"
+            },
+            {
+                "@type": "OpeningHoursSpecification",
+                "dayOfWeek": "Saturday",
+                "opens": "09:00",
+                "closes": "14:00"
+            }
+        ],
+        "sameAs": [
+            "https://www.facebook.com/comercialcwc/",
+            "https://www.instagram.com/comercialcwc/"
+        ]
+    }
+    </script>
     {% block extra_head %}{% endblock %}
 </head>
 <body>
@@ -28,7 +103,7 @@
                 </span>
                 <span class="topbar-item">
                     <i class="fas fa-clock"></i>
-                    Lun–Vie 8:30–17:00 · Sáb 9:00–13:00
+                    Lun–Vie 09:00–18:00 · Sáb 09:00–14:00
                 </span>
             </div>
             <div class="topbar-items">
@@ -63,7 +138,7 @@
                         </a>
                     </li>
                     <li>
-                        <a href="{% url 'catalogo' %}" class="nav-link {% if request.resolver_match.url_name == 'catalogo' %}active{% endif %}">
+                        <a href="{% url 'catalogo' %}" class="nav-link {% if request.resolver_match.url_name in 'catalogo,detalle_producto' %}active{% endif %}">
                             Catálogo
                         </a>
                     </li>
@@ -74,7 +149,7 @@
                         <a href="{% url 'inicio' %}#redes" class="nav-link">Comunidad</a>
                     </li>
                     <li>
-                        <a href="{% url 'inicio' %}#contacto" class="nav-link">Contacto</a>
+                        <a href="{% url 'inicio' %}#contacto" class="nav-link">Ubicación y Contacto</a>
                     </li>
                     {% if user.is_authenticated %}
                     <li>
@@ -152,6 +227,9 @@
                     <p style="font-size: 0.92rem; color: rgba(255,255,255,0.75);">
                         Especialistas en puertas de Pino Oregón y Pino Radiata, molduras, tableros y soluciones en madera para proyectos habitacionales y comerciales en el sur de Chile.
                     </p>
+                    <p style="font-size: 0.85rem; color: rgba(255,255,255,0.75); margin-top: 0.65rem;">
+                        <i class="far fa-clock" style="color: #f3c593;"></i> Lun–Vie: 09:00 a 18:00 · Sáb: 09:00 a 14:00
+                    </p>
                     <div class="footer-socials">
                         <a href="https://www.facebook.com/comercialcwc/" target="_blank" rel="noopener" aria-label="Facebook Comercial CWC">
                             <i class="fab fa-facebook-f"></i>
@@ -171,7 +249,8 @@
                         <li><a href="{% url 'inicio' %}">Inicio</a></li>
                         <li><a href="{% url 'catalogo' %}">Catálogo Completo</a></li>
                         <li><a href="{% url 'inicio' %}#nosotros">Sobre Nosotros</a></li>
-                        <li><a href="{% url 'inicio' %}#contacto">Ubicación y Horarios</a></li>
+                        <li><a href="{% url 'inicio' %}#contacto">Mapa y Horarios</a></li>
+                        <li><a href="/sitemap.xml">Mapa del Sitio (Sitemap)</a></li>
                     </ul>
                 </div>
 

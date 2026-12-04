@@ -1,12 +1,12 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Comercial CWC Ltda. — Materiales en Madera para la Construcción{% endblock %}
+{% block title %}Comercial CWC Ltda. — Materiales en Madera para la Construcción en Puerto Montt{% endblock %}
 
 {% block content %}
 <!-- Hero Principal -->
 <section class="hero" id="inicio">
-    <img src="{% static 'img/hero.png' %}" alt="Maderas y puertas Comercial CWC" class="hero-bg" fetchpriority="high">
+    <img src="{% static 'img/hero.png' %}" alt="Maderas y puertas Comercial CWC en Puerto Montt" class="hero-bg" fetchpriority="high">
     <div class="hero-overlay"></div>
     <div class="container hero-inner">
         <span class="hero-badge">
@@ -20,10 +20,8 @@
             <a href="{% url 'catalogo' %}" class="btn btn-primary">
                 <i class="fas fa-th-large"></i> Explorar Catálogo
             </a>
-            <a href="https://wa.me/56922418508?text=Hola%20Comercial%20CWC%2C%20quisiera%20cotizar%20materiales"
-               target="_blank" rel="noopener"
-               class="btn btn-outline">
-                <i class="fab fa-whatsapp"></i> Solicitar Cotización
+            <a href="#contacto" class="btn btn-outline">
+                <i class="fas fa-map-location-dot"></i> Ver Ubicación y Mapa
             </a>
         </div>
 
@@ -37,8 +35,8 @@
                 <span>Puertas, molduras, mamparas y cubiertas</span>
             </div>
             <div class="hero-stat">
-                <strong>Atención Directa</strong>
-                <span>Asesoría técnica en bodega y por WhatsApp</span>
+                <strong>Lun–Vie 9:00 a 18:00</strong>
+                <span>Sábados 9:00 a 14:00 · Camino Alerce</span>
             </div>
         </div>
     </div>
@@ -128,7 +126,7 @@
             <span class="eyebrow"><i class="fas fa-layer-group"></i> Catálogo en Línea</span>
             <h2 class="section-title">Productos Disponibles</h2>
             <p class="section-desc">
-                Filtra por categoría o revisa nuestras incorporaciones recientes. Haz clic en cualquier fotografía para ampliarla.
+                Haz clic en cualquier producto para revisar su ficha individual, descripción y productos recomendados.
             </p>
         </div>
 
@@ -157,9 +155,6 @@
                      data-lightbox-title="{{ producto.nombre }}"
                      data-lightbox-cat="{{ producto.categoria.nombre|default:'Catálogo CWC' }}"
                      {% endif %}>
-                    {% if producto.categoria %}
-                        <span class="product-cat-badge">{{ producto.categoria.nombre }}</span>
-                    {% endif %}
                     {% if producto.imagen %}
                         <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" loading="lazy" decoding="async">
                         <button type="button" class="product-zoom-btn" aria-label="Ampliar imagen de {{ producto.nombre }}">
@@ -173,16 +168,21 @@
                     {% endif %}
                 </div>
                 <div class="product-body">
-                    <h3 class="product-title">{{ producto.nombre }}</h3>
+                    {% if producto.categoria %}
+                        <span class="card-cat-inline">{{ producto.categoria.nombre }}</span>
+                    {% endif %}
+                    <h3 class="product-title">
+                        <a href="{{ producto.get_absolute_url }}">{{ producto.nombre }}</a>
+                    </h3>
+                    <p class="product-excerpt">{{ producto.descripcion_completa|truncatechars:95 }}</p>
                     <div class="product-footer">
+                        <a href="{{ producto.get_absolute_url }}" class="btn btn-ghost btn-sm">
+                            <i class="fas fa-eye"></i> Ver ficha
+                        </a>
                         <a href="https://wa.me/56922418508?text=Hola%20Comercial%20CWC%2C%20me%20interesa%20cotizar%3A%20{{ producto.nombre|urlencode }}"
                            target="_blank" rel="noopener"
                            class="btn btn-whatsapp btn-sm">
                             <i class="fab fa-whatsapp"></i> Cotizar
-                        </a>
-                        <a href="{% url 'catalogo' %}{% if producto.categoria %}?categoria={{ producto.categoria.id }}{% endif %}"
-                           class="btn btn-ghost btn-sm">
-                            Ver línea
                         </a>
                     </div>
                 </div>
@@ -207,7 +207,7 @@
     </div>
 </section>
 
-<!-- Sobre Nosotros (Sección restaurada y renovada) -->
+<!-- Sobre Nosotros -->
 <section class="section section-alt" id="nosotros">
     <div class="container about-grid">
         <div class="about-visual">
@@ -305,14 +305,14 @@
     </div>
 </section>
 
-<!-- Contacto y Ubicación -->
+<!-- Contacto, Horarios Actualizados y Mapa Interactivo -->
 <section class="section" id="contacto">
     <div class="container">
         <div class="section-header">
             <span class="eyebrow"><i class="fas fa-location-dot"></i> Sala de Ventas y Bodega</span>
-            <h2 class="section-title">Visítanos o Contáctanos</h2>
+            <h2 class="section-title">Dónde Estamos y Horarios de Atención</h2>
             <p class="section-desc">
-                Estamos ubicados en Camino Alerce, Puerto Montt. Escríbenos para confirmar stock, medidas o coordinar tu pedido.
+                Visítanos en nuestras bodegas de Camino Alerce, Puerto Montt, o escríbenos para confirmar stock y medidas.
             </p>
         </div>
 
@@ -347,27 +347,26 @@
                 </div>
 
                 <div class="contact-card">
-                    <div class="contact-card-icon"><i class="fas fa-route"></i></div>
-                    <h3>Cómo Llegar</h3>
+                    <div class="contact-card-icon"><i class="fas fa-clock"></i></div>
+                    <h3>Horario de Atención</h3>
                     <p>
-                        <a href="https://maps.app.goo.gl/L8bdKjtvfymW6Yhh8" target="_blank" rel="noopener">
-                            Abrir ubicación exacta en Google Maps &rarr;
-                        </a>
+                        <strong>Lun a Vie:</strong> 09:00 a 18:00 hrs<br>
+                        <strong>Sábados:</strong> 09:00 a 14:00 hrs
                     </p>
                 </div>
             </div>
 
             <div class="contact-cta-panel">
                 <div>
-                    <h3>Horario de Atención Continuado</h3>
-                    <p>Visítanos en nuestras bodegas para revisar personalmente las vetas, espesores y terminaciones de nuestras maderas.</p>
+                    <h3>Horario Continuado</h3>
+                    <p>Revisa personalmente las vetas, espesores y terminaciones de nuestras puertas, molduras y tableros en sala de ventas.</p>
                     <div class="schedule-badge">
                         <strong><i class="far fa-clock"></i> Lunes a Viernes</strong>
-                        08:30 a 17:00 hrs
+                        09:00 a 18:00 hrs
                     </div>
                     <div class="schedule-badge" style="margin-bottom: 1.75rem;">
                         <strong><i class="far fa-clock"></i> Sábados</strong>
-                        09:00 a 13:00 hrs
+                        09:00 a 14:00 hrs
                     </div>
                 </div>
                 <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
@@ -379,9 +378,36 @@
                     <a href="https://maps.app.goo.gl/L8bdKjtvfymW6Yhh8"
                        target="_blank" rel="noopener"
                        class="btn btn-outline" style="flex: 1;">
-                        <i class="fas fa-location-arrow"></i> Ver Mapa
+                        <i class="fas fa-route"></i> Cómo Llegar
                     </a>
                 </div>
+            </div>
+        </div>
+
+        <!-- Mapa Interactivo Integrado de la Tienda -->
+        <div class="map-showcase-card">
+            <div class="map-showcase-header">
+                <div>
+                    <strong style="font-family: 'Outfit', sans-serif; font-size: 1.15rem; color: var(--cwc-wood-900); display: block;">
+                        <i class="fas fa-location-dot" style="color: var(--cwc-forest-700);"></i>
+                        Ubicación de nuestra Tienda y Bodega en Puerto Montt
+                    </strong>
+                    <span style="font-size: 0.9rem; color: var(--cwc-text-muted);">
+                        Avda. Ferrocarril L7A Bodegas 1 y 2 · Camino Alerce, Puerto Montt
+                    </span>
+                </div>
+                <a href="https://maps.app.goo.gl/L8bdKjtvfymW6Yhh8" target="_blank" rel="noopener" class="btn btn-primary btn-sm">
+                    <i class="fas fa-diamond-turn-right"></i> Abrir ruta en Google Maps
+                </a>
+            </div>
+            <div class="map-iframe-wrap">
+                <iframe
+                    title="Mapa de ubicación Comercial CWC Ltda. en Camino Alerce, Puerto Montt"
+                    src="https://maps.google.com/maps?q=-41.4367083,-72.9099637&amp;z=17&amp;hl=es&amp;output=embed"
+                    loading="lazy"
+                    referrerpolicy="no-referrer-when-downgrade"
+                    allowfullscreen>
+                </iframe>
             </div>
         </div>
     </div>

@@ -18,7 +18,7 @@ class CategoriaForm(forms.ModelForm):
 class ProductoForm(forms.ModelForm):
     class Meta:
         model = Producto
-        fields = ['nombre', 'imagen', 'categoria']
+        fields = ['nombre', 'categoria', 'descripcion', 'imagen']
         widgets = {
             'nombre': forms.TextInput(attrs={
                 'class': 'form-input',
@@ -27,6 +27,11 @@ class ProductoForm(forms.ModelForm):
             }),
             'categoria': forms.Select(attrs={
                 'class': 'form-select',
+            }),
+            'descripcion': forms.Textarea(attrs={
+                'class': 'form-input',
+                'rows': 4,
+                'placeholder': 'Descripción opcional (medidas, espesor, tipo de madera, uso recomendado). Si la dejas en blanco se generará una ficha técnica automática.',
             }),
             'imagen': forms.ClearableFileInput(attrs={
                 'class': 'file-input',

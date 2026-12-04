@@ -1,0 +1,176 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ producto.nombre }}{% if producto.categoria %} · {{ producto.categoria.nombre }}{% endif %} — Comercial CWC Ltda.{% endblock %}
+{% block meta_description %}{{ producto.descripcion_completa|truncatechars:160 }}{% endblock %}
+{% block meta_keywords %}{{ producto.nombre }}, {{ producto.categoria.nombre|default:'maderas' }}, {{ producto.tipo_madera }}, puertas y maderas Puerto Montt, Comercial CWC{% endblock %}
+{% block og_type %}product{% endblock %}
+{% block og_title %}{{ producto.nombre }} — Comercial CWC Ltda.{% endblock %}
+{% block og_description %}{{ producto.descripcion_completa|truncatechars:190 }}{% endblock %}
+{% block twitter_title %}{{ producto.nombre }} — Comercial CWC Ltda.{% endblock %}
+{% block twitter_description %}{{ producto.descripcion_completa|truncatechars:190 }}{% endblock %}
+
+{% block extra_head %}
+<script type="application/ld+json">{{ product_schema_json|safe }}</script>
+<script type="application/ld+json">{{ breadcrumb_schema_json|safe }}</script>
+{% endblock %}
+
+{% block content %}
+<!-- Miga de pan (Breadcrumb) -->
+<div class="breadcrumb-bar">
+    <div class="container">
+        <nav class="breadcrumb-nav" aria-label="Ruta de navegación">
+            <a href="{% url 'inicio' %}">Inicio</a>
+            <span class="breadcrumb-sep">/</span>
+            <a href="{% url 'catalogo' %}">Catálogo</a>
+            {% if producto.categoria %}
+                <span class="breadcrumb-sep">/</span>
+                <a href="{% url 'catalogo' %}?categoria={{ producto.categoria.id }}">{{ producto.categoria.nombre }}</a>
+            {% endif %}
+            <span class="breadcrumb-sep">/</span>
+            <span aria-current="page">{{ producto.nombre }}</span>
+        </nav>
+    </div>
+</div>
+
+<!-- Ficha Individual del Producto -->
+<section class="section" style="padding-top: 2.4rem;">
+    <div class="container">
+        <div class="product-detail-grid">
+            <!-- Galería / Imagen principal -->
+            <div class="product-detail-stage"
+                 {% if producto.imagen %}
+                 data-lightbox-src="{{ producto.imagen.url }}"
+                 data-lightbox-title="{{ producto.nombre }}"
+                 data-lightbox-cat="{{ producto.categoria.nombre|default:'Catálogo CWC' }}"
+                 {% endif %}>
+                {% if producto.imagen %}
+                    <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }} - Comercial CWC Puerto Montt" fetchpriority="high">
+                    <button type="button" class="stage-zoom-pill" aria-label="Ampliar fotografía de {{ producto.nombre }}">
+                        <i class="fas fa-magnifying-glass-plus"></i> Clic para ampliar
+                    </button>
+                {% else %}
+                    <div class="product-placeholder" style="padding: 4rem 1rem;">
+                        <i class="fas fa-door-open" style="font-size: 3.5rem;"></i>
+                        <span>Fotografía referencial en actualización</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <!-- Información, Descripción y Acciones -->
+            <div class="product-detail-info">
+                <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap; margin-bottom: 0.9rem;">
+                    {% if producto.categoria %}
+                        <a href="{% url 'catalogo' %}?categoria={{ producto.categoria.id }}" class="eyebrow" style="margin-bottom: 0;">
+                            <i class="fas fa-tag"></i> {{ producto.categoria.nombre }}
+                        </a>
+                    {% endif %}
+                    <span class="stock-pill">
+                        <i class="fas fa-circle-check"></i> Disponible para cotización
+                    </span>
+                </div>
+
+                <h1 class="product-detail-title">{{ producto.nombre }}</h1>
+
+                <div class="product-description-box">
+                    <h2 style="font-size: 1rem; margin-bottom: 0.5rem; color: var(--cwc-wood-800);">Descripción del Producto</h2>
+                    <p>{{ producto.descripcion_completa }}</p>
+                </div>
+
+                <dl class="product-specs-grid">
+                    <div class="spec-item">
+                        <dt><i class="fas fa-tree"></i> Materialidad</dt>
+                        <dd>{{ producto.tipo_madera }}</dd>
+                    </div>
+                    <div class="spec-item">
+                        <dt><i class="fas fa-hammer"></i> Aplicación sugerida</dt>
+                        <dd>{{ producto.uso_recomendado }}</dd>
+                    </div>
+                    <div class="spec-item">
+                        <dt><i class="fas fa-warehouse"></i> Retiro y despacho</dt>
+                        <dd>Bodegas 1 y 2 · Camino Alerce, Puerto Montt</dd>
+                    </div>
+                    <div class="spec-item">
+                        <dt><i class="fas fa-clock"></i> Horario de atención</dt>
+                        <dd>Lun–Vie 09:00–18:00 · Sáb 09:00–14:00</dd>
+                    </div>
+                </dl>
+
+                <div class="product-detail-actions">
+                    <a href="https://wa.me/56922418508?text=Hola%20Comercial%20CWC%2C%20me%20interesa%20cotizar%20el%20producto%3A%20{{ producto.nombre|urlencode }}%20({{ canonical_url|urlencode }})"
+                       target="_blank"
+                       rel="noopener"
+                       class="btn btn-whatsapp">
+                        <i class="fab fa-whatsapp"></i> Cotizar este producto por WhatsApp
+                    </a>
+                    <a href="mailto:ventas@comercialcwc.cl?subject=Cotizaci%C3%B3n%3A%20{{ producto.nombre|urlencode }}"
+                       class="btn btn-ghost">
+                        <i class="fas fa-envelope"></i> Solicitar por Correo
+                    </a>
+                    {% if user.is_authenticated %}
+                    <a href="{% url 'editar_producto' producto.id %}" class="btn btn-wood btn-sm">
+                        <i class="fas fa-pen"></i> Editar ficha
+                    </a>
+                    {% endif %}
+                </div>
+
+                <div class="detail-location-note">
+                    <i class="fas fa-location-dot"></i>
+                    <span>¿Quieres verlo en persona? Visítanos en <strong>Avda. Ferrocarril L7A Bodegas 1 y 2, Camino Alerce</strong>. <a href="{% url 'inicio' %}#contacto">Ver mapa de ubicación &rarr;</a></span>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Recomendaciones de Otros Productos -->
+{% if recomendados %}
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-header" style="margin-bottom: 2.2rem;">
+            <span class="eyebrow"><i class="fas fa-wand-magic-sparkles"></i> Recomendaciones CWC</span>
+            <h2 class="section-title">Otros Productos que te Pueden Interesar</h2>
+            <p class="section-desc">
+                Complementa tu proyecto con otras opciones seleccionadas de nuestro catálogo en madera.
+            </p>
+        </div>
+
+        <div class="products-grid">
+            {% for rec in recomendados %}
+            <article class="product-card">
+                <a href="{{ rec.get_absolute_url }}" class="product-media" style="cursor: pointer;">
+                    {% if rec.imagen %}
+                        <img src="{{ rec.imagen.url }}" alt="{{ rec.nombre }}" loading="lazy" decoding="async">
+                    {% else %}
+                        <div class="product-placeholder">
+                            <i class="fas fa-door-open"></i>
+                            <span>Sin imagen</span>
+                        </div>
+                    {% endif %}
+                </a>
+                <div class="product-body">
+                    {% if rec.categoria %}
+                        <span class="card-cat-inline">{{ rec.categoria.nombre }}</span>
+                    {% endif %}
+                    <h3 class="product-title">
+                        <a href="{{ rec.get_absolute_url }}">{{ rec.nombre }}</a>
+                    </h3>
+                    <p class="product-excerpt">{{ rec.descripcion_completa|truncatechars:95 }}</p>
+                    <div class="product-footer">
+                        <a href="{{ rec.get_absolute_url }}" class="btn btn-ghost btn-sm">
+                            <i class="fas fa-eye"></i> Ver ficha
+                        </a>
+                        <a href="https://wa.me/56922418508?text=Hola%20Comercial%20CWC%2C%20me%20interesa%20cotizar%3A%20{{ rec.nombre|urlencode }}"
+                           target="_blank" rel="noopener"
+                           class="btn btn-whatsapp btn-sm">
+                            <i class="fab fa-whatsapp"></i> Cotizar
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+</section>
+{% endif %}
+{% endblock %}

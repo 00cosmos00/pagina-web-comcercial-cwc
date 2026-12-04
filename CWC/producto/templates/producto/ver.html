@@ -1,7 +1,8 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}Catálogo de Productos — Comercial CWC Ltda.{% endblock %}
+{% block title %}{% if categoria_actual %}{{ categoria_actual.nombre }} · Catálogo{% else %}Catálogo Completo de Puertas, Molduras y Maderas{% endif %} — Comercial CWC Ltda.{% endblock %}
+{% block meta_description %}{% if categoria_actual %}Explora nuestra línea de {{ categoria_actual.nombre }} en Comercial CWC Ltda., Camino Alerce, Puerto Montt. Cotiza directo por WhatsApp.{% else %}Catálogo completo de puertas de Pino Oregón y Radiata, mamparas, molduras, tableros y madera dimensionada en Puerto Montt.{% endif %}{% endblock %}
 
 {% block content %}
 <section class="page-banner">
@@ -17,7 +18,7 @@
             {% endif %}
         </h1>
         <p>
-            Explora nuestras puertas, molduras, tableros y dimensionados. Filtra por categoría o busca por medida y modelo.
+            Haz clic en cualquier producto para abrir su ficha técnica individual con descripción detallada y productos recomendados.
         </p>
     </div>
 </section>
@@ -80,9 +81,6 @@
                      data-lightbox-title="{{ producto.nombre }}"
                      data-lightbox-cat="{{ producto.categoria.nombre|default:'Catálogo CWC' }}"
                      {% endif %}>
-                    {% if producto.categoria %}
-                        <span class="product-cat-badge">{{ producto.categoria.nombre }}</span>
-                    {% endif %}
                     {% if producto.imagen %}
                         <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" loading="lazy" decoding="async">
                         <button type="button" class="product-zoom-btn" aria-label="Ver foto ampliada de {{ producto.nombre }}">
@@ -97,12 +95,21 @@
                 </div>
 
                 <div class="product-body">
-                    <h3 class="product-title">{{ producto.nombre }}</h3>
+                    {% if producto.categoria %}
+                        <span class="card-cat-inline">{{ producto.categoria.nombre }}</span>
+                    {% endif %}
+                    <h3 class="product-title">
+                        <a href="{{ producto.get_absolute_url }}">{{ producto.nombre }}</a>
+                    </h3>
+                    <p class="product-excerpt">{{ producto.descripcion_completa|truncatechars:95 }}</p>
                     <div class="product-footer">
+                        <a href="{{ producto.get_absolute_url }}" class="btn btn-ghost btn-sm">
+                            <i class="fas fa-eye"></i> Ver ficha
+                        </a>
                         <a href="https://wa.me/56922418508?text=Hola%20Comercial%20CWC%2C%20me%20interesa%20cotizar%3A%20{{ producto.nombre|urlencode }}"
                            target="_blank" rel="noopener"
                            class="btn btn-whatsapp btn-sm">
-                            <i class="fab fa-whatsapp"></i> Cotizar por WhatsApp
+                            <i class="fab fa-whatsapp"></i> Cotizar
                         </a>
                     </div>
                 </div>

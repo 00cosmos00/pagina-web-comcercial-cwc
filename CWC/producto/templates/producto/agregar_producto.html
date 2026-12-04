@@ -1,6 +1,7 @@
 {% extends 'base.html' %}
 
 {% block title %}{% if modo_edicion %}Editar Producto{% else %}Agregar Producto{% endif %} — Comercial CWC Ltda.{% endblock %}
+{% block meta_robots %}noindex, nofollow{% endblock %}
 
 {% block content %}
 <section class="page-banner">
@@ -11,9 +12,9 @@
         <h1>{% if modo_edicion %}Editar Producto{% else %}Agregar Nuevo Producto{% endif %}</h1>
         <p>
             {% if modo_edicion %}
-                Actualiza el nombre, categoría o fotografía de «{{ producto.nombre }}».
+                Actualiza el nombre, categoría, descripción o fotografía de «{{ producto.nombre }}».
             {% else %}
-                Completa los datos para publicar un nuevo producto en comercialcwc.cl.
+                Completa los datos para publicar un nuevo producto con su propia página individual e indexación en el sitemap.
             {% endif %}
         </p>
     </div>
@@ -48,6 +49,11 @@
                 <small style="display: block; margin-top: 0.35rem; color: var(--cwc-text-soft);">
                     ¿Necesitas una nueva categoría? <a href="{% url 'lista_categorias' %}" style="color: var(--cwc-forest-700); text-decoration: underline;">Créala aquí</a>.
                 </small>
+            </div>
+
+            <div class="form-field">
+                <label for="id_descripcion">Descripción para la Ficha Individual (Opcional)</label>
+                {{ form.descripcion }}
             </div>
 
             <div class="form-field">
