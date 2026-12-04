@@ -9,9 +9,13 @@ __pycache__/
 # Environment variables & secrets (NEVER commit .env)
 .env
 
-# Local SQLite database
+# Local SQLite database & uploaded media
 CWC/db.sqlite3
 db.sqlite3
+CWC/media/
+CWC/staticfiles/
+assets/
+public/
 
 # OS / Editor
 .DS_Store
