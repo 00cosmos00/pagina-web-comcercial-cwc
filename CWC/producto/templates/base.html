@@ -1,0 +1,239 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Comercial CWC Ltda. — Puertas de Pino Oregón y Radiata, molduras, tableros y materiales en madera para la construcción en Puerto Montt.">
+    <title>{% block title %}Comercial CWC Ltda. — Maderas y Materiales para la Construcción{% endblock %}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="icon" type="image/png" href="{% static 'img/logo-cwc-emblem.png' %}">
+    <link rel="stylesheet" href="{% static 'css/cwc.css' %}">
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <!-- Barra informativa superior -->
+    <div class="topbar">
+        <div class="container topbar-inner">
+            <div class="topbar-items">
+                <span class="topbar-item">
+                    <i class="fas fa-location-dot"></i>
+                    <a href="https://maps.app.goo.gl/L8bdKjtvfymW6Yhh8" target="_blank" rel="noopener">
+                        Avda. Ferrocarril L7A Bodegas 1 y 2 · Camino Alerce, Puerto Montt
+                    </a>
+                </span>
+                <span class="topbar-item">
+                    <i class="fas fa-clock"></i>
+                    Lun–Vie 8:30–17:00 · Sáb 9:00–13:00
+                </span>
+            </div>
+            <div class="topbar-items">
+                <span class="topbar-item">
+                    <i class="fas fa-envelope"></i>
+                    <a href="mailto:ventas@comercialcwc.cl">ventas@comercialcwc.cl</a>
+                </span>
+                <span class="topbar-item">
+                    <i class="fab fa-whatsapp"></i>
+                    <a href="https://wa.me/56922418508" target="_blank" rel="noopener">+56 9 2241 8508</a>
+                </span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Header principal -->
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="{% url 'inicio' %}" class="brand" aria-label="Comercial CWC Ltda. - Inicio">
+                <img src="{% static 'img/logo-cwc-emblem.png' %}" alt="Emblema Comercial CWC" class="brand-mark">
+                <div class="brand-text">
+                    <span class="brand-title">Comercial CWC Ltda.</span>
+                    <span class="brand-subtitle">Maderas &amp; Construcción</span>
+                </div>
+            </a>
+
+            <nav aria-label="Navegación principal">
+                <ul class="nav-menu" id="primaryNav">
+                    <li>
+                        <a href="{% url 'inicio' %}" class="nav-link {% if request.resolver_match.url_name == 'inicio' %}active{% endif %}">
+                            Inicio
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'catalogo' %}" class="nav-link {% if request.resolver_match.url_name == 'catalogo' %}active{% endif %}">
+                            Catálogo
+                        </a>
+                    </li>
+                    <li>
+                        <a href="{% url 'inicio' %}#nosotros" class="nav-link">Nosotros</a>
+                    </li>
+                    <li>
+                        <a href="{% url 'inicio' %}#redes" class="nav-link">Comunidad</a>
+                    </li>
+                    <li>
+                        <a href="{% url 'inicio' %}#contacto" class="nav-link">Contacto</a>
+                    </li>
+                    {% if user.is_authenticated %}
+                    <li>
+                        <a href="{% url 'lista_productos' %}" class="nav-link {% if request.resolver_match.url_name in 'lista_productos,agregar_producto,editar_producto,lista_categorias' %}active{% endif %}">
+                            <i class="fas fa-sliders"></i> Panel Admin
+                        </a>
+                    </li>
+                    {% endif %}
+                </ul>
+            </nav>
+
+            <div class="header-actions">
+                <a href="https://wa.me/56922418508?text=Hola%20Comercial%20CWC%2C%20quisiera%20solicitar%20una%20cotizaci%C3%B3n"
+                   target="_blank" rel="noopener"
+                   class="btn btn-whatsapp btn-sm btn-cotizar-nav">
+                    <i class="fab fa-whatsapp"></i> Cotizar
+                </a>
+                <button type="button" class="nav-toggle" aria-label="Abrir menú" aria-controls="primaryNav" aria-expanded="false">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Notificaciones Flash -->
+    {% if messages %}
+    <div class="toast-stack" role="status" aria-live="polite">
+        {% for message in messages %}
+        <div class="toast {% if message.tags == 'error' %}error{% endif %}">
+            <i class="fas {% if message.tags == 'error' %}fa-circle-exclamation{% else %}fa-circle-check{% endif %}"></i>
+            <span>{{ message }}</span>
+            <button type="button" class="toast-close" aria-label="Cerrar aviso">&times;</button>
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+
+    <!-- Lightbox nativo <dialog> para inspección de productos -->
+    <dialog id="productLightbox" class="cwc-dialog" aria-labelledby="lightboxTitle">
+        <div class="dialog-inner">
+            <div class="dialog-header">
+                <div>
+                    <span id="lightboxCategory" class="eyebrow" style="margin-bottom: 0.35rem;">Catálogo CWC</span>
+                    <h3 id="lightboxTitle" style="font-size: 1.25rem;">Detalle del Producto</h3>
+                </div>
+                <button type="button" class="dialog-close" data-close-dialog aria-label="Cerrar vista ampliada">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="lightbox-media">
+                <img id="lightboxImage" src="" alt="">
+            </div>
+            <div class="dialog-footer">
+                <button type="button" class="btn btn-ghost btn-sm" data-close-dialog>Cerrar</button>
+                <a id="lightboxWhatsapp" href="https://wa.me/56922418508" target="_blank" rel="noopener" class="btn btn-whatsapp btn-sm">
+                    <i class="fab fa-whatsapp"></i> Consultar disponibilidad por WhatsApp
+                </a>
+            </div>
+        </div>
+    </dialog>
+
+    <!-- Footer unificado Comercial CWC Ltda -->
+    <footer class="site-footer">
+        <div class="container">
+            <div class="footer-grid">
+                <div class="footer-col">
+                    <div style="display: flex; align-items: center; gap: 0.75rem; margin-bottom: 1rem;">
+                        <img src="{% static 'img/logo-cwc-emblem.png' %}" alt="Comercial CWC" style="height: 46px; background: rgba(255,255,255,0.92); padding: 4px 8px; border-radius: 10px;">
+                        <strong style="font-family: 'Outfit', sans-serif; font-size: 1.18rem; color: #ffffff;">Comercial CWC Ltda.</strong>
+                    </div>
+                    <p style="font-size: 0.92rem; color: rgba(255,255,255,0.75);">
+                        Especialistas en puertas de Pino Oregón y Pino Radiata, molduras, tableros y soluciones en madera para proyectos habitacionales y comerciales en el sur de Chile.
+                    </p>
+                    <div class="footer-socials">
+                        <a href="https://www.facebook.com/comercialcwc/" target="_blank" rel="noopener" aria-label="Facebook Comercial CWC">
+                            <i class="fab fa-facebook-f"></i>
+                        </a>
+                        <a href="https://www.instagram.com/comercialcwc/" target="_blank" rel="noopener" aria-label="Instagram Comercial CWC">
+                            <i class="fab fa-instagram"></i>
+                        </a>
+                        <a href="https://wa.me/56922418508" target="_blank" rel="noopener" aria-label="WhatsApp Comercial CWC">
+                            <i class="fab fa-whatsapp"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <div class="footer-col">
+                    <h3>Navegación</h3>
+                    <ul class="footer-links">
+                        <li><a href="{% url 'inicio' %}">Inicio</a></li>
+                        <li><a href="{% url 'catalogo' %}">Catálogo Completo</a></li>
+                        <li><a href="{% url 'inicio' %}#nosotros">Sobre Nosotros</a></li>
+                        <li><a href="{% url 'inicio' %}#contacto">Ubicación y Horarios</a></li>
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h3>Líneas de Productos</h3>
+                    <ul class="footer-links">
+                        {% for cat in categorias|slice:":5" %}
+                            <li><a href="{% url 'catalogo' %}?categoria={{ cat.id }}">{{ cat.nombre }}</a></li>
+                        {% empty %}
+                            <li><a href="{% url 'catalogo' %}">Puertas de Exterior</a></li>
+                            <li><a href="{% url 'catalogo' %}">Puertas de Interior</a></li>
+                            <li><a href="{% url 'catalogo' %}">Molduras y Guardapolvos</a></li>
+                            <li><a href="{% url 'catalogo' %}">Tableros y Maderas</a></li>
+                        {% endfor %}
+                    </ul>
+                </div>
+
+                <div class="footer-col">
+                    <h3>Administración</h3>
+                    <p style="font-size: 0.88rem; color: rgba(255,255,255,0.72); margin-bottom: 0.9rem;">
+                        Avda. Ferrocarril L7A Bodegas 1 y 2, Camino Alerce, Puerto Montt.
+                    </p>
+                    {% if user.is_authenticated %}
+                        <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+                            <a href="{% url 'lista_productos' %}" class="btn btn-primary btn-sm">
+                                <i class="fas fa-boxes-stacked"></i> Gestionar Productos
+                            </a>
+                            <a href="{% url 'lista_categorias' %}" class="btn btn-wood btn-sm">
+                                <i class="fas fa-tags"></i> Gestionar Categorías
+                            </a>
+                            <form action="{% url 'logout' %}" method="post">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-danger btn-sm" style="width: 100%;">
+                                    <i class="fas fa-right-from-bracket"></i> Cerrar Sesión ({{ user.username }})
+                                </button>
+                            </form>
+                        </div>
+                    {% else %}
+                        <a href="{% url 'login' %}" class="btn btn-outline btn-sm">
+                            <i class="fas fa-lock"></i> Acceso Interno
+                        </a>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="footer-bottom">
+                <span>&copy; {% now "Y" %} Comercial CWC Ltda. Todos los derechos reservados.</span>
+                <span>Puerto Montt · Región de Los Lagos, Chile</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Botón flotante de cotización rápida -->
+    <a href="https://wa.me/56922418508?text=Hola%20Comercial%20CWC%2C%20me%20gustar%C3%ADa%20consultar%20por%20sus%20productos"
+       target="_blank" rel="noopener"
+       class="whatsapp-fab"
+       aria-label="Escribir por WhatsApp a Comercial CWC">
+        <i class="fab fa-whatsapp"></i>
+        <span>¿Cotizamos por WhatsApp?</span>
+    </a>
+
+    <script src="{% static 'js/cwc.js' %}"></script>
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

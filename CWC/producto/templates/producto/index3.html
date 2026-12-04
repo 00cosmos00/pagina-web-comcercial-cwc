@@ -1,0 +1,389 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Comercial CWC Ltda. — Materiales en Madera para la Construcción{% endblock %}
+
+{% block content %}
+<!-- Hero Principal -->
+<section class="hero" id="inicio">
+    <img src="{% static 'img/hero.png' %}" alt="Maderas y puertas Comercial CWC" class="hero-bg" fetchpriority="high">
+    <div class="hero-overlay"></div>
+    <div class="container hero-inner">
+        <span class="hero-badge">
+            <i class="fas fa-tree"></i> Distribuidora en Puerto Montt · Camino Alerce
+        </span>
+        <h1>Calidad en <span>Madera Noble</span> para cada Proyecto de Construcción</h1>
+        <p>
+            Puertas de Pino Oregón y Radiata, mamparas, molduras, tableros laminados y dimensionados con terminaciones de alto estándar para hogares, obras y mueblería.
+        </p>
+        <div class="hero-cta">
+            <a href="{% url 'catalogo' %}" class="btn btn-primary">
+                <i class="fas fa-th-large"></i> Explorar Catálogo
+            </a>
+            <a href="https://wa.me/56922418508?text=Hola%20Comercial%20CWC%2C%20quisiera%20cotizar%20materiales"
+               target="_blank" rel="noopener"
+               class="btn btn-outline">
+                <i class="fab fa-whatsapp"></i> Solicitar Cotización
+            </a>
+        </div>
+
+        <div class="hero-highlights">
+            <div class="hero-stat">
+                <strong>Pino Oregón &amp; Radiata</strong>
+                <span>Maderas seleccionadas de alta durabilidad</span>
+            </div>
+            <div class="hero-stat">
+                <strong>Stock Permanente</strong>
+                <span>Puertas, molduras, mamparas y cubiertas</span>
+            </div>
+            <div class="hero-stat">
+                <strong>Atención Directa</strong>
+                <span>Asesoría técnica en bodega y por WhatsApp</span>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Líneas Destacadas (Carrusel) -->
+<section class="section section-alt">
+    <div class="container">
+        <div class="section-header">
+            <span class="eyebrow"><i class="fas fa-star"></i> Especialidades CWC</span>
+            <h2 class="section-title">Nuestras Líneas Destacadas</h2>
+            <p class="section-desc">
+                Soluciones en madera pensadas para resistir el clima del sur y realzar la arquitectura interior y exterior.
+            </p>
+        </div>
+
+        <div class="showcase-wrapper" role="region" aria-label="Carrusel de productos destacados">
+            <div class="showcase-track">
+                <article class="showcase-slide">
+                    <img src="{% static 'img/exterior1.png' %}" alt="Puertas de exterior en madera sólida">
+                    <div class="showcase-caption">
+                        <span class="showcase-tag">Exterior</span>
+                        <h3>Puertas de Exterior</h3>
+                        <p>Estructuras sólidas y resistentes, diseñadas para soportar condiciones climáticas exigentes con máxima presencia.</p>
+                    </div>
+                </article>
+
+                <article class="showcase-slide">
+                    <img src="{% static 'img/interior.png' %}" alt="Puertas de interior de diseño" loading="lazy">
+                    <div class="showcase-caption">
+                        <span class="showcase-tag">Interior</span>
+                        <h3>Puertas de Interior y Mamparas</h3>
+                        <p>Calidez natural, diseño equilibrado y excelente ajuste para dormitorios, accesos interiores y oficinas.</p>
+                    </div>
+                </article>
+
+                <article class="showcase-slide">
+                    <img src="{% static 'img/moldurapo.png' %}" alt="Molduras de Pino Oregón instaladas" loading="lazy">
+                    <div class="showcase-caption">
+                        <span class="showcase-tag">Terminaciones Premium</span>
+                        <h3>Molduras de Pino Oregón</h3>
+                        <p>Veta pronunciada y calidad superior para pilastras, guardapolvos, cornisas y detalles arquitectónicos.</p>
+                    </div>
+                </article>
+
+                <article class="showcase-slide">
+                    <img src="{% static 'img/moldurapr.png' %}" alt="Molduras de Pino Radiata" loading="lazy">
+                    <div class="showcase-caption">
+                        <span class="showcase-tag">Versatilidad</span>
+                        <h3>Molduras de Pino Radiata</h3>
+                        <p>Terminación limpia lista para pintar o barnizar, ideal para proyectos residenciales y remodelaciones.</p>
+                    </div>
+                </article>
+
+                <article class="showcase-slide">
+                    <img src="{% static 'img/comedor.png' %}" alt="Cubiertas y tableros para mesas en madera natural" loading="lazy">
+                    <div class="showcase-caption">
+                        <span class="showcase-tag">Mueblería &amp; Diseño</span>
+                        <h3>Tableros y Cubiertas para Mesas</h3>
+                        <p>Tableros de madera natural en múltiples espesores y largos para comedores, mesones, escaleras y proyectos a medida.</p>
+                    </div>
+                </article>
+            </div>
+
+            <button type="button" class="showcase-arrow prev" aria-label="Línea anterior">
+                <i class="fas fa-chevron-left"></i>
+            </button>
+            <button type="button" class="showcase-arrow next" aria-label="Siguiente línea">
+                <i class="fas fa-chevron-right"></i>
+            </button>
+        </div>
+
+        <div class="showcase-dots" role="tablist" aria-label="Selector de diapositiva">
+            <button type="button" class="showcase-dot active" aria-label="Diapositiva 1" aria-selected="true"></button>
+            <button type="button" class="showcase-dot" aria-label="Diapositiva 2" aria-selected="false"></button>
+            <button type="button" class="showcase-dot" aria-label="Diapositiva 3" aria-selected="false"></button>
+            <button type="button" class="showcase-dot" aria-label="Diapositiva 4" aria-selected="false"></button>
+            <button type="button" class="showcase-dot" aria-label="Diapositiva 5" aria-selected="false"></button>
+        </div>
+    </div>
+</section>
+
+<!-- Muestra Dinámica del Catálogo -->
+<section class="section" id="productos">
+    <div class="container">
+        <div class="section-header">
+            <span class="eyebrow"><i class="fas fa-layer-group"></i> Catálogo en Línea</span>
+            <h2 class="section-title">Productos Disponibles</h2>
+            <p class="section-desc">
+                Filtra por categoría o revisa nuestras incorporaciones recientes. Haz clic en cualquier fotografía para ampliarla.
+            </p>
+        </div>
+
+        {% if categorias %}
+        <div class="category-pills-bar">
+            <a href="{% url 'inicio' %}#productos" class="category-pill {% if not categoria_actual %}active{% endif %}">
+                Todos
+                <span class="pill-count">{{ total_productos_catalogo }}</span>
+            </a>
+            {% for cat in categorias %}
+            <a href="?categoria={{ cat.id }}#productos"
+               class="category-pill {% if categoria_actual and categoria_actual.id == cat.id %}active{% endif %}">
+                {{ cat.nombre }}
+                <span class="pill-count">{{ cat.total_productos }}</span>
+            </a>
+            {% endfor %}
+        </div>
+        {% endif %}
+
+        <div class="products-grid">
+            {% for producto in productos_destacados %}
+            <article class="product-card">
+                <div class="product-media"
+                     {% if producto.imagen %}
+                     data-lightbox-src="{{ producto.imagen.url }}"
+                     data-lightbox-title="{{ producto.nombre }}"
+                     data-lightbox-cat="{{ producto.categoria.nombre|default:'Catálogo CWC' }}"
+                     {% endif %}>
+                    {% if producto.categoria %}
+                        <span class="product-cat-badge">{{ producto.categoria.nombre }}</span>
+                    {% endif %}
+                    {% if producto.imagen %}
+                        <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" loading="lazy" decoding="async">
+                        <button type="button" class="product-zoom-btn" aria-label="Ampliar imagen de {{ producto.nombre }}">
+                            <i class="fas fa-magnifying-glass-plus"></i>
+                        </button>
+                    {% else %}
+                        <div class="product-placeholder">
+                            <i class="fas fa-door-open"></i>
+                            <span>Sin fotografía</span>
+                        </div>
+                    {% endif %}
+                </div>
+                <div class="product-body">
+                    <h3 class="product-title">{{ producto.nombre }}</h3>
+                    <div class="product-footer">
+                        <a href="https://wa.me/56922418508?text=Hola%20Comercial%20CWC%2C%20me%20interesa%20cotizar%3A%20{{ producto.nombre|urlencode }}"
+                           target="_blank" rel="noopener"
+                           class="btn btn-whatsapp btn-sm">
+                            <i class="fab fa-whatsapp"></i> Cotizar
+                        </a>
+                        <a href="{% url 'catalogo' %}{% if producto.categoria %}?categoria={{ producto.categoria.id }}{% endif %}"
+                           class="btn btn-ghost btn-sm">
+                            Ver línea
+                        </a>
+                    </div>
+                </div>
+            </article>
+            {% empty %}
+            <div class="empty-state">
+                <i class="fas fa-box-open"></i>
+                <h3>Catálogo en actualización</h3>
+                <p>Pronto verás aquí los productos disponibles o consúltanos directamente por WhatsApp.</p>
+                <a href="https://wa.me/56922418508" target="_blank" rel="noopener" class="btn btn-whatsapp">
+                    <i class="fab fa-whatsapp"></i> Consultar Stock
+                </a>
+            </div>
+            {% endfor %}
+        </div>
+
+        <div style="text-align: center; margin-top: 2.6rem;">
+            <a href="{% url 'catalogo' %}" class="btn btn-wood">
+                Ver Catálogo Completo ({{ total_productos_catalogo }} productos) <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Sobre Nosotros (Sección restaurada y renovada) -->
+<section class="section section-alt" id="nosotros">
+    <div class="container about-grid">
+        <div class="about-visual">
+            <div class="about-visual-main">
+                <img src="{% static 'img/exterior.png' %}" alt="Maderas y puertas Comercial CWC en Puerto Montt" loading="lazy">
+            </div>
+            <div class="about-floating-card">
+                <strong>Puerto Montt</strong>
+                <span>Atención directa en Bodegas 1 y 2 · Camino Alerce</span>
+            </div>
+        </div>
+
+        <div class="about-copy">
+            <span class="eyebrow"><i class="fas fa-award"></i> Sobre Comercial CWC</span>
+            <h2 class="section-title">Compromiso con la Calidad en Maderas y Terminaciones</h2>
+            <p style="color: var(--cwc-text-muted); margin-bottom: 1rem;">
+                En <strong>Comercial CWC Ltda.</strong> abastecemos a constructores, contratistas, mueblistas y familias de la Región de Los Lagos con puertas, molduras, tableros y madera dimensionada seleccionada por su estabilidad y terminación.
+            </p>
+            <p style="color: var(--cwc-text-muted);">
+                Trabajamos líneas en Pino Oregón y Pino Radiata que combinan resistencia estructural y calidez estética, brindando asesoría cercana para elegir la medida y especificación exacta para tu obra.
+            </p>
+
+            <div class="features-grid">
+                <div class="feature-box">
+                    <div class="feature-icon"><i class="fas fa-check-double"></i></div>
+                    <div>
+                        <h4>Madera Seleccionada</h4>
+                        <p>Control de secado, vetas nobles y excelente maquinado.</p>
+                    </div>
+                </div>
+                <div class="feature-box">
+                    <div class="feature-icon"><i class="fas fa-ruler-combined"></i></div>
+                    <div>
+                        <h4>Variedad de Medidas</h4>
+                        <p>Puertas, tableros y perfiles en formatos estándar y especiales.</p>
+                    </div>
+                </div>
+                <div class="feature-box">
+                    <div class="feature-icon"><i class="fas fa-warehouse"></i></div>
+                    <div>
+                        <h4>Retiro Ágil en Bodega</h4>
+                        <p>Ubicación estratégica en Avda. Ferrocarril, Camino Alerce.</p>
+                    </div>
+                </div>
+                <div class="feature-box">
+                    <div class="feature-icon"><i class="fas fa-headset"></i></div>
+                    <div>
+                        <h4>Cotización Rápida</h4>
+                        <p>Respuesta directa por WhatsApp, correo o en sala de ventas.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- Redes Sociales -->
+<section class="section social-banner" id="redes">
+    <div class="container">
+        <div class="section-header">
+            <span class="eyebrow" style="background: rgba(255,255,255,0.14); color: #f3c593; border-color: rgba(255,255,255,0.22);">
+                <i class="fas fa-share-nodes"></i> Comunidad CWC
+            </span>
+            <h2 class="section-title">Síguenos en Redes Sociales</h2>
+            <p class="section-desc">
+                Revisa llegadas de stock, nuevos modelos de puertas, proyectos reales de nuestros clientes y promociones vigentes.
+            </p>
+        </div>
+
+        <div class="social-cards">
+            <a href="https://www.facebook.com/comercialcwc/" target="_blank" rel="noopener" class="social-card">
+                <div class="social-card-icon fb"><i class="fab fa-facebook-f"></i></div>
+                <div>
+                    <strong>Facebook</strong>
+                    <span>Novedades y publicaciones</span>
+                </div>
+            </a>
+
+            <a href="https://www.instagram.com/comercialcwc/" target="_blank" rel="noopener" class="social-card">
+                <div class="social-card-icon ig"><i class="fab fa-instagram"></i></div>
+                <div>
+                    <strong>Instagram</strong>
+                    <span>Galería de productos y obras</span>
+                </div>
+            </a>
+
+            <a href="https://wa.me/56922418508" target="_blank" rel="noopener" class="social-card">
+                <div class="social-card-icon wa"><i class="fab fa-whatsapp"></i></div>
+                <div>
+                    <strong>WhatsApp Directo</strong>
+                    <span>+56 9 2241 8508 · Atención inmediata</span>
+                </div>
+            </a>
+        </div>
+    </div>
+</section>
+
+<!-- Contacto y Ubicación -->
+<section class="section" id="contacto">
+    <div class="container">
+        <div class="section-header">
+            <span class="eyebrow"><i class="fas fa-location-dot"></i> Sala de Ventas y Bodega</span>
+            <h2 class="section-title">Visítanos o Contáctanos</h2>
+            <p class="section-desc">
+                Estamos ubicados en Camino Alerce, Puerto Montt. Escríbenos para confirmar stock, medidas o coordinar tu pedido.
+            </p>
+        </div>
+
+        <div class="contact-grid">
+            <div class="contact-cards">
+                <div class="contact-card">
+                    <div class="contact-card-icon"><i class="fas fa-map-location-dot"></i></div>
+                    <h3>Dirección</h3>
+                    <p>
+                        <a href="https://maps.app.goo.gl/L8bdKjtvfymW6Yhh8" target="_blank" rel="noopener">
+                            Avda. Ferrocarril L7A Bodegas 1 y 2<br>Camino Alerce — Puerto Montt
+                        </a>
+                    </p>
+                </div>
+
+                <div class="contact-card">
+                    <div class="contact-card-icon"><i class="fas fa-phone-volume"></i></div>
+                    <h3>Teléfono &amp; WhatsApp</h3>
+                    <p>
+                        <a href="tel:+56922418508">+56 9 2241 8508</a><br>
+                        <a href="https://wa.me/56922418508" target="_blank" rel="noopener">Enviar mensaje directo &rarr;</a>
+                    </p>
+                </div>
+
+                <div class="contact-card">
+                    <div class="contact-card-icon"><i class="fas fa-envelope-open-text"></i></div>
+                    <h3>Correo Electrónico</h3>
+                    <p>
+                        <a href="mailto:ventas@comercialcwc.cl">ventas@comercialcwc.cl</a><br>
+                        Cotizaciones formales y empresas
+                    </p>
+                </div>
+
+                <div class="contact-card">
+                    <div class="contact-card-icon"><i class="fas fa-route"></i></div>
+                    <h3>Cómo Llegar</h3>
+                    <p>
+                        <a href="https://maps.app.goo.gl/L8bdKjtvfymW6Yhh8" target="_blank" rel="noopener">
+                            Abrir ubicación exacta en Google Maps &rarr;
+                        </a>
+                    </p>
+                </div>
+            </div>
+
+            <div class="contact-cta-panel">
+                <div>
+                    <h3>Horario de Atención Continuado</h3>
+                    <p>Visítanos en nuestras bodegas para revisar personalmente las vetas, espesores y terminaciones de nuestras maderas.</p>
+                    <div class="schedule-badge">
+                        <strong><i class="far fa-clock"></i> Lunes a Viernes</strong>
+                        08:30 a 17:00 hrs
+                    </div>
+                    <div class="schedule-badge" style="margin-bottom: 1.75rem;">
+                        <strong><i class="far fa-clock"></i> Sábados</strong>
+                        09:00 a 13:00 hrs
+                    </div>
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 0.75rem;">
+                    <a href="https://wa.me/56922418508?text=Hola%20Comercial%20CWC%2C%20quisiera%20hacer%20una%20consulta"
+                       target="_blank" rel="noopener"
+                       class="btn btn-whatsapp" style="flex: 1;">
+                        <i class="fab fa-whatsapp"></i> Escribir por WhatsApp
+                    </a>
+                    <a href="https://maps.app.goo.gl/L8bdKjtvfymW6Yhh8"
+                       target="_blank" rel="noopener"
+                       class="btn btn-outline" style="flex: 1;">
+                        <i class="fas fa-location-arrow"></i> Ver Mapa
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

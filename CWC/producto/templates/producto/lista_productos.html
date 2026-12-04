@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}Gestión de Productos — Comercial CWC Ltda.{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container">
+        <span class="eyebrow" style="background: rgba(255,255,255,0.14); color: #f3c593; border-color: rgba(255,255,255,0.24);">
+            <i class="fas fa-sliders"></i> Administración Interna
+        </span>
+        <h1>Gestión de Productos</h1>
+        <p>Agrega, edita o retira productos del catálogo público de Comercial CWC Ltda.</p>
+    </div>
+</section>
+
+<div class="container admin-shell">
+    <div class="admin-header-bar">
+        <div class="admin-tabs">
+            <a href="{% url 'lista_productos' %}" class="admin-tab active">
+                <i class="fas fa-boxes-stacked"></i> Productos ({{ productos|length }})
+            </a>
+            <a href="{% url 'lista_categorias' %}" class="admin-tab">
+                <i class="fas fa-tags"></i> Categorías ({{ categorias|length }})
+            </a>
+        </div>
+
+        <a href="{% url 'agregar_producto' %}" class="btn btn-primary">
+            <i class="fas fa-plus"></i> Nuevo Producto
+        </a>
+    </div>
+
+    <div class="catalog-toolbar">
+        <div class="search-box">
+            <i class="fas fa-magnifying-glass"></i>
+            <input type="search"
+                   id="liveProductSearch"
+                   class="search-input"
+                   placeholder="Filtrar por nombre de producto..."
+                   aria-label="Filtrar productos">
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap;">
+            <select id="liveCategoryFilter" class="form-select" style="width: auto; min-width: 220px;" aria-label="Filtrar por categoría">
+                <option value="">Todas las categorías</option>
+                {% for cat in categorias %}
+                    <option value="{{ cat.id }}">{{ cat.nombre }} ({{ cat.total_productos }})</option>
+                {% endfor %}
+            </select>
+            <span class="results-meta">
+                Mostrando <strong id="visibleProductsCount">{{ productos|length }}</strong>
+            </span>
+        </div>
+    </div>
+
+    <div class="products-grid">
+        {% for producto in productos %}
+        <article class="product-card"
+                 data-product-card
+                 data-product-name="{{ producto.nombre }}"
+                 data-product-cat-name="{{ producto.categoria.nombre|default:'Sin categoría' }}"
+                 data-product-cat-id="{{ producto.categoria.id|default:'' }}">
+            <div class="product-media"
+                 {% if producto.imagen %}
+                 data-lightbox-src="{{ producto.imagen.url }}"
+                 data-lightbox-title="{{ producto.nombre }}"
+                 data-lightbox-cat="{{ producto.categoria.nombre|default:'Sin categoría' }}"
+                 {% endif %}>
+                <span class="product-cat-badge">
+                    {{ producto.categoria.nombre|default:"Sin categoría" }}
+                </span>
+                {% if producto.imagen %}
+                    <img src="{{ producto.imagen.url }}" alt="{{ producto.nombre }}" loading="lazy" decoding="async">
+                {% else %}
+                    <div class="product-placeholder">
+                        <i class="fas fa-door-open"></i>
+                        <span>Sin imagen</span>
+                    </div>
+                {% endif %}
+            </div>
+
+            <div class="product-body">
+                <h3 class="product-title">{{ producto.nombre }}</h3>
+                <div class="product-footer">
+                    <a href="{% url 'editar_producto' producto.id %}" class="btn btn-ghost btn-sm">
+                        <i class="fas fa-pen"></i> Editar
+                    </a>
+                    <button type="button"
+                            class="btn btn-danger btn-sm"
+                            data-delete-url="{% url 'eliminar_producto' producto.id %}"
+                            data-delete-name="{{ producto.nombre }}">
+                        <i class="fas fa-trash"></i> Eliminar
+                    </button>
+                </div>
+            </div>
+        </article>
+        {% empty %}
+        <div class="empty-state">
+            <i class="fas fa-boxes-stacked"></i>
+            <h3>Aún no hay productos cargados</h3>
+            <p>Haz clic en «Nuevo Producto» para publicar el primer artículo en el catálogo.</p>
+            <a href="{% url 'agregar_producto' %}" class="btn btn-primary">
+                <i class="fas fa-plus"></i> Agregar Primer Producto
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<!-- Diálogo de confirmación de eliminación (POST + CSRF) -->
+<dialog id="confirmDeleteDialog" class="cwc-dialog" style="max-width: 460px;" aria-labelledby="confirmDeleteTitle">
+    <div class="dialog-inner">
+        <div class="dialog-header">
+            <h3 id="confirmDeleteTitle" style="font-size: 1.2rem;">Confirmar eliminación</h3>
+            <button type="button" class="dialog-close" data-close-dialog aria-label="Cancelar">&times;</button>
+        </div>
+        <div style="padding: 1.25rem 0; color: var(--cwc-text-muted);">
+            ¿Estás seguro de eliminar <strong id="confirmDeleteName" style="color: var(--cwc-wood-900);"></strong>? Esta acción quitará el registro del catálogo.
+        </div>
+        <form id="confirmDeleteForm" method="post" class="dialog-footer">
+            {% csrf_token %}
+            <button type="button" class="btn btn-ghost btn-sm" data-close-dialog>Cancelar</button>
+            <button type="submit" class="btn btn-danger btn-sm">
+                <i class="fas fa-trash"></i> Sí, eliminar
+            </button>
+        </form>
+    </div>
+</dialog>
+{% endblock %}

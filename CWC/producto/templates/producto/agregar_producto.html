@@ -1,0 +1,81 @@
+{% extends 'base.html' %}
+
+{% block title %}{% if modo_edicion %}Editar Producto{% else %}Agregar Producto{% endif %} — Comercial CWC Ltda.{% endblock %}
+
+{% block content %}
+<section class="page-banner">
+    <div class="container">
+        <span class="eyebrow" style="background: rgba(255,255,255,0.14); color: #f3c593; border-color: rgba(255,255,255,0.24);">
+            <i class="fas fa-cube"></i> Gestión de Catálogo
+        </span>
+        <h1>{% if modo_edicion %}Editar Producto{% else %}Agregar Nuevo Producto{% endif %}</h1>
+        <p>
+            {% if modo_edicion %}
+                Actualiza el nombre, categoría o fotografía de «{{ producto.nombre }}».
+            {% else %}
+                Completa los datos para publicar un nuevo producto en comercialcwc.cl.
+            {% endif %}
+        </p>
+    </div>
+</section>
+
+<div class="container admin-shell" style="max-width: 760px;">
+    <div class="card-panel">
+        <form method="post" enctype="multipart/form-data" class="form-grid">
+            {% csrf_token %}
+
+            {% if form.errors %}
+            <div style="padding: 1rem; border-radius: 10px; background: #fff5f5; border: 1px solid #f3c6c6; color: var(--cwc-danger);">
+                <strong>Por favor revisa los siguientes campos:</strong>
+                <ul style="margin-top: 0.4rem; padding-left: 1.2rem;">
+                    {% for field in form %}
+                        {% for error in field.errors %}
+                            <li>{{ field.label }}: {{ error }}</li>
+                        {% endfor %}
+                    {% endfor %}
+                </ul>
+            </div>
+            {% endif %}
+
+            <div class="form-field">
+                <label for="id_nombre">Nombre del Producto *</label>
+                {{ form.nombre }}
+            </div>
+
+            <div class="form-field">
+                <label for="id_categoria">Categoría</label>
+                {{ form.categoria }}
+                <small style="display: block; margin-top: 0.35rem; color: var(--cwc-text-soft);">
+                    ¿Necesitas una nueva categoría? <a href="{% url 'lista_categorias' %}" style="color: var(--cwc-forest-700); text-decoration: underline;">Créala aquí</a>.
+                </small>
+            </div>
+
+            <div class="form-field">
+                <label for="id_imagen">Fotografía del Producto</label>
+                <div class="upload-dropzone" id="uploadDropzone">
+                    <input type="file" name="imagen" id="id_imagen" accept="image/*">
+                    <i class="fas fa-cloud-arrow-up"></i>
+                    <div style="font-weight: 600; color: var(--cwc-wood-900);">Haz clic o arrastra una imagen aquí</div>
+                    <small style="color: var(--cwc-text-soft);">Formatos recomendados: PNG o JPG</small>
+                </div>
+
+                <div class="upload-preview" id="imagePreviewWrap" {% if not producto or not producto.imagen %}hidden{% endif %}>
+                    <img id="imagePreviewEl"
+                         src="{% if producto and producto.imagen %}{{ producto.imagen.url }}{% endif %}"
+                         alt="Vista previa de imagen">
+                </div>
+            </div>
+
+            <div style="display: flex; justify-content: space-between; gap: 1rem; padding-top: 1rem; border-top: 1px solid var(--cwc-border); flex-wrap: wrap;">
+                <a href="{% url 'lista_productos' %}" class="btn btn-ghost">
+                    <i class="fas fa-arrow-left"></i> Volver al Listado
+                </a>
+                <button type="submit" class="btn btn-primary">
+                    <i class="fas fa-floppy-disk"></i>
+                    {% if modo_edicion %}Guardar Cambios{% else %}Publicar Producto{% endif %}
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

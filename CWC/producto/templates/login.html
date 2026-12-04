@@ -1,0 +1,92 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Acceso Interno — Comercial CWC Ltda.</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="icon" type="image/png" href="{% static 'img/logo-cwc-emblem.png' %}">
+    <link rel="stylesheet" href="{% static 'css/cwc.css' %}">
+    <style>
+        .login-page {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 2rem 1rem;
+            background: linear-gradient(135deg, var(--cwc-forest-900) 0%, var(--cwc-wood-900) 100%);
+        }
+        .login-card {
+            width: 100%;
+            max-width: 430px;
+            background: var(--cwc-surface);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem 2.2rem;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.14);
+        }
+        .login-card input[type="text"],
+        .login-card input[type="password"] {
+            width: 100%;
+            padding: 0.78rem 1rem;
+            border: 1px solid var(--cwc-border-strong);
+            border-radius: 10px;
+            font-family: inherit;
+            font-size: 0.96rem;
+        }
+        .login-card input:focus {
+            outline: none;
+            border-color: var(--cwc-forest-600);
+            box-shadow: 0 0 0 3px rgba(45, 122, 81, 0.14);
+        }
+    </style>
+</head>
+<body class="login-page">
+    <div class="login-card">
+        <div style="text-align: center; margin-bottom: 1.75rem;">
+            <a href="{% url 'inicio' %}" style="display: inline-block; margin-bottom: 0.75rem;">
+                <img src="{% static 'img/logo-cwc-emblem.png' %}" alt="Comercial CWC Ltda." style="height: 64px; margin: 0 auto;">
+            </a>
+            <h1 style="font-size: 1.45rem; margin-bottom: 0.25rem;">Comercial CWC Ltda.</h1>
+            <p style="font-size: 0.9rem; color: var(--cwc-text-muted);">Panel de administración de catálogo</p>
+        </div>
+
+        {% if form.errors %}
+        <div style="padding: 0.85rem 1rem; border-radius: 10px; background: #fff5f5; border: 1px solid #f3c6c6; color: var(--cwc-danger); font-size: 0.9rem; margin-bottom: 1.25rem; text-align: center;">
+            <i class="fas fa-circle-exclamation"></i> Usuario o contraseña incorrectos.
+        </div>
+        {% endif %}
+
+        <form method="post" action="{% url 'login' %}" class="form-grid">
+            {% csrf_token %}
+            {% if next %}
+                <input type="hidden" name="next" value="{{ next }}">
+            {% endif %}
+
+            <div class="form-field">
+                <label for="id_username">Usuario</label>
+                {{ form.username }}
+            </div>
+
+            <div class="form-field">
+                <label for="id_password">Contraseña</label>
+                {{ form.password }}
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 0.35rem;">
+                <i class="fas fa-right-to-bracket"></i> Ingresar al Panel
+            </button>
+        </form>
+
+        <div style="text-align: center; margin-top: 1.5rem; padding-top: 1.2rem; border-top: 1px solid var(--cwc-border);">
+            <a href="{% url 'inicio' %}" style="font-size: 0.9rem; font-weight: 600; color: var(--cwc-forest-700);">
+                <i class="fas fa-arrow-left"></i> Volver al sitio público
+            </a>
+        </div>
+    </div>
+</body>
+</html>
